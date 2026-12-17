@@ -64,7 +64,7 @@ canvas{display:block;width:100%;height:100%}
 .help div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
 .help b{display:block;font-size:15px;color:#ffd23f;margin-bottom:2px}
 .help kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;background:#fff;color:#0b3d22;font:900 13px/20px "Noto Sans TC",sans-serif;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.35)}
-@media(pointer:coarse){.help .pc{display:none}}
+@media(pointer:coarse){.help .pc,.ov .pc{display:none}}
 @media(max-width:520px){.help{grid-template-columns:1fr}.help div{padding:8px 10px}}
 .ov{justify-content:safe center;overflow-y:auto}
 .ov .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -76,6 +76,15 @@ canvas{display:block;width:100%;height:100%}
 .card ul,.card ol{margin:0;padding-left:1.3em}
 .card kbd{display:inline-block;min-width:20px;padding:0 4px;border-radius:5px;background:#0b7a3e;color:#fff;font:900 12px/19px "Noto Sans TC",sans-serif;text-align:center}
 .card .close{display:block;margin:16px auto 0}
+.krow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eadfcc}
+.krow span{font-weight:900}
+.kbtn{background:#fff!important;color:#1c2433!important;border:2px solid #0b7a3e!important;box-shadow:none!important;border-radius:10px!important;padding:8px 6px!important;font-size:15px!important;font-weight:900;min-height:44px}
+.kbtn.cap{background:#ffd23f!important;border-color:#d7262e!important}
+.kbtn:focus-visible{outline:3px solid #d7262e}
+.kmsg{min-height:1.6em;margin-top:8px!important;color:#0b7a3e;font-weight:700}
+.krowbtn{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px}
+.krowbtn .close{margin:0!important}
+.ghost2{background:#fff!important;color:#0b7a3e!important;border:2px solid #0b7a3e!important;box-shadow:none!important;padding:10px 22px!important;font-size:16px!important}
 .card .log{list-style:none;padding:0}
 .card .log li{padding:5px 0;border-bottom:1px solid #eadfcc}
 .card .log time{display:inline-block;width:3.4em;font-weight:900;color:#0b7a3e}
@@ -120,11 +129,11 @@ canvas{display:block;width:100%;height:100%}
     <p>信到戳下，郵戳要壓到郵票。</p>
     <div class="help">
       <div class="pc"><b>滑鼠</b>左鍵：蓋上排<br>右鍵：蓋下排（信放反時）</div>
-      <div class="pc"><b>鍵盤</b><kbd>↑</kbd> 或 <kbd>←</kbd>：蓋上排<br><kbd>↓</kbd> 或 <kbd>→</kbd>：蓋下排<br><kbd>R</kbd>：補墨</div>
+      <div class="pc" id="pcKeys"></div>
       <div><b>手機</b>點畫面：蓋上排<br>信放反時會出現虛線，點虛線下方：蓋下排<br>下方的補墨按鈕：補墨<br>橫著拿畫面更大</div>
     </div>
     <button id="go" type="button">開始上班</button>
-    <div class="row"><button class="ghost" id="fsBtn" type="button" hidden>全螢幕橫向玩</button><button class="ghost" id="infoBtn" type="button">遊戲說明</button><button class="ghost" id="logBtn" type="button">更新紀錄</button></div>
+    <div class="row"><button class="ghost" id="fsBtn" type="button" hidden>全螢幕橫向玩</button><button class="ghost pc" id="keysBtn" type="button">按鍵設定</button><button class="ghost" id="infoBtn" type="button">遊戲說明</button><button class="ghost" id="logBtn" type="button">更新紀錄</button></div>
     <p id="best0" style="opacity:.8;font-size:14px"></p>
   </div>
   <div class="ov panel" id="info" hidden>
@@ -133,9 +142,10 @@ canvas{display:block;width:100%;height:100%}
       <p>歡迎來到胡鬧郵局郵件處理股！信會在輸送帶上一封封滑過來，看準郵票經過虛線圈的那一刻，「啪」一聲蓋下郵戳。郵戳一定要壓到郵票才算數。手要快、眼要準，從實習窗口一路蓋成郵戳之神，當個真正的蓋戳快手。</p>
       <h4>操作</h4>
       <ul>
-        <li><b>上排</b>：滑鼠左鍵、<kbd>↑</kbd> 或 <kbd>←</kbd>、手機點畫面（出現虛線後點虛線上方）</li>
-        <li><b>下排</b>（信放反時）：滑鼠右鍵、<kbd>↓</kbd> 或 <kbd>→</kbd>、手機點虛線下方</li>
-        <li><b>補墨</b>：<kbd>R</kbd> 或下方的補墨按鈕；<b>暫停</b>：<kbd>P</kbd>、<kbd>Esc</kbd> 或右上角按鈕</li>
+        <li><b>上排</b>：滑鼠左鍵、<span id="helpUp"></span>、手機點畫面（出現虛線後點虛線上方）</li>
+        <li><b>下排</b>（信放反時）：滑鼠右鍵、<span id="helpDown"></span>、手機點虛線下方</li>
+        <li><b>補墨</b>：<span id="helpInk"></span> 或下方的補墨按鈕；<b>暫停</b>：<span id="helpPause"></span> 或右上角按鈕</li>
+        <li>電腦版可以在「按鍵設定」換成自己習慣的鍵。</li>
       </ul>
       <h4>得分</h4>
       <ul>
@@ -169,10 +179,21 @@ canvas{display:block;width:100%;height:100%}
       <button type="button" class="close">知道了</button>
     </div>
   </div>
+  <div class="ov panel" id="keys" hidden>
+    <div class="card">
+      <h3>按鍵設定</h3>
+      <p>每個動作可以設兩個鍵。設定會記在這台電腦的瀏覽器裡。</p>
+      <div id="keyRows"></div>
+      <p class="kmsg" id="keyMsg"></p>
+      <div class="krowbtn"><button type="button" class="ghost2" id="keyReset">恢復預設</button><button type="button" class="close">完成</button></div>
+    </div>
+  </div>
   <div class="ov panel" id="log" hidden>
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/17</time>電腦版可以自訂按鍵</li>
+        <li><time>12/17</time>郵票、信封改用郵資不足的樣式</li>
         <li><time>12/17</time>手機直拿畫面放大，也支援橫向玩</li>
         <li><time>12/17</time>補墨按鈕移到下方偏右</li>
         <li><time>12/17</time>丟信一定落在蓋戳點後方；阿伯加速變溫和</li>
@@ -191,7 +212,7 @@ canvas{display:block;width:100%;height:100%}
   <div class="ov" id="pz" hidden>
     <h2>暫停中</h2>
     <p>喝口水，信不會跑掉。</p>
-    <div class="row"><button id="resume" type="button">繼續</button><button id="restart" class="ghost" type="button">重新開始</button></div>
+    <div class="row"><button id="resume" type="button">繼續</button><button id="restart" class="ghost" type="button">重新開始</button><button id="keysBtn2" class="ghost pc" type="button">按鍵設定</button></div>
   </div>
   <div class="ov" id="end" hidden>
     <div class="res">
@@ -298,7 +319,216 @@ $('mus').addEventListener('pointerdown',e=>e.stopPropagation());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
 
 /* ================= DATA ================= */
-const STAMPS=[['#e9a23b','#7a3e12'],['#4aa3d8','#173f63'],['#e45b7a','#6b1530'],['#7cc35a','#22521a'],['#9b6bd1','#3b2163']];
+/* 郵票圖案：沿用《郵資不足！》的像素風水果、蘭花郵票 */
+const ART2={
+ 100:{bg:'#ecebf7',frame:'#8f86c8',band:'#4b3d94',dy:-6,d:(P)=>{
+   const C='#4b3d94',L='#8f86c8',Lt='#c9c3ec';
+   // 八角形外框＋回紋
+   const oct=[[14,7],[34,7],[42,15],[42,43],[34,51],[14,51],[6,43],[6,15],[14,7]];P.line(oct,1,C);
+   const oct2=[[15,9],[33,9],[40,16],[40,42],[33,49],[15,49],[8,42],[8,16],[15,9]];P.line(oct2,1,L);
+   // 四角卷草（夔龍紋簡化成方形捲紋）
+   const curl=(x,y,sx,sy)=>{P.line([[x,y],[x+3*sx,y],[x+3*sx,y+3*sy],[x+1*sx,y+3*sy],[x+1*sx,y+1*sy]],1,C)};
+   curl(7,6,1,1);curl(41,6,-1,1);curl(7,52,1,-1);curl(41,52,-1,-1);
+   [[24,10],[24,48],[9,29],[39,29]].forEach(([x,y])=>{P.px(x-2,y,5,1,C);P.px(x,y-2,1,5,C);P.px(x-1,y-1,3,3,Lt)});
+   // 外圈卷雲
+   for(let a=0;a<16;a++){const t=a/16*Math.PI*2;const x=24+Math.round(Math.cos(t)*14),y=29+Math.round(Math.sin(t)*15);P.disc(x,y,1,a%2?L:C)}
+   // 中央團圓：雙鯉首尾相接
+   const fish=(rot,body,belly)=>{const r=6.3,at=k=>rot+k/14*Math.PI*.9,pt=k=>[24+Math.cos(at(k))*r,29+Math.sin(at(k))*r];
+     for(let k=0;k<=14;k++){const [x,y]=pt(k),w=k<2?1:k<4?2:k<12?3:2;P.disc(Math.round(x),Math.round(y),w,body)}
+     for(let k=4;k<12;k+=2){const [x,y]=pt(k);P.px(Math.round(x),Math.round(y),1,1,belly)}
+     // 背鰭（朝外）
+     for(let k=5;k<11;k++){const t=at(k),x=24+Math.cos(t)*(r+3.5),y=29+Math.sin(t)*(r+3.5);if(k%2)P.px(Math.round(x),Math.round(y),1,1,body)}
+     // 魚頭：眼睛＋鯉鬚
+     const [hx,hy]=pt(14),t=at(14);P.disc(Math.round(hx),Math.round(hy),3,body);
+     const ex=Math.round(hx+Math.cos(t+1.6)*1.2),ey=Math.round(hy+Math.sin(t+1.6)*1.2);P.px(ex,ey,2,2,'#ffffff');P.px(ex,ey,1,1,'#1b1b22');
+     const mx=hx+Math.cos(t+Math.PI/2)*3.2,my=hy+Math.sin(t+Math.PI/2)*3.2;P.px(Math.round(mx),Math.round(my),1,1,body);P.px(Math.round(mx+Math.cos(t)*1.5),Math.round(my+Math.sin(t)*1.5),1,1,body);
+     // 魚尾：分叉
+     const [tx,ty]=pt(0),tt=at(0)-Math.PI/2;[-1,1].forEach(sd=>{for(let q=1;q<=4;q++)P.disc(Math.round(tx+Math.cos(tt)*q+Math.cos(tt+Math.PI/2)*sd*q*.7),Math.round(ty+Math.sin(tt)*q+Math.sin(tt+Math.PI/2)*sd*q*.7),q<3?1:0,body)})};
+   P.disc(24,29,11,C);P.disc(24,29,10,'#f7f5ff');
+   fish(-.15,C,Lt);fish(Math.PI-.15,'#7a6cc0','#e4dfff');
+   P.disc(24,29,1,'#d9a92a');
+ }},
+ 50:{bg:'#fde9ea',frame:'#e0878f',band:'#c8283c',dy:-5,d:(P)=>{
+   const R='#c8283c',Rd='#8f1f2a',Rl='#f0a3aa';
+   // 菱格底紋
+   for(let y=5;y<52;y++)for(let x=5;x<44;x++)if((x+y)%6===0||(x-y+60)%6===0)P.px(x,y,1,1,'#f8d3d6');
+   // 外圓
+   P.disc(24,28,17,R);P.disc(24,28,16,'#fff4f2');
+   for(let a=0;a<24;a++){const t=a/24*Math.PI*2;P.px(24+Math.round(Math.cos(t)*15),28+Math.round(Math.sin(t)*15),1,1,Rl)}
+   // 右：龍（S 形身體＋鱗片＋角鬚）
+   const dragon=[[33,14],[36,18],[35,23],[31,26],[30,31],[33,36],[37,38],[38,42]];
+   for(let i=1;i<dragon.length;i++){const [x0,y0]=dragon[i-1],[x1,y1]=dragon[i];for(let k=0;k<=6;k++){const x=x0+(x1-x0)*k/6,y=y0+(y1-y0)*k/6;P.disc(Math.round(x),Math.round(y),3,R);P.px(Math.round(x)-1,Math.round(y),1,1,'#f6c0c4')}}
+   dragon.forEach(([x,y],i)=>{if(i>0&&i<7)P.px(x,y,1,1,Rl)});
+   P.disc(32,13,4,R);P.px(26,13,5,3,R);P.px(26,16,4,1,'#ffffff');P.px(25,14,2,1,Rd);P.px(30,11,2,2,'#ffffff');P.px(30,11,1,1,'#1b1b22');P.line([[33,9],[37,5]],1,Rd);P.line([[31,9],[32,4]],1,Rd);P.line([[26,16],[23,19],[21,18]],1,Rd);P.line([[27,12],[24,9]],1,Rd);
+   [[34,25],[33,33],[36,40]].forEach(([x,y])=>{P.px(x+2,y,2,1,Rd);P.px(x+3,y+1,1,1,Rd)});
+   P.px(37,43,3,2,Rd);P.px(39,41,2,2,Rd);
+   // 左：鳳（身體＋冠羽＋長尾）
+   P.disc(15,24,3,R);P.disc(13,20,2,R);P.px(11,19,1,1,'#ffffff');P.px(10,20,2,1,'#d9a92a');
+   P.line([[13,18],[12,15],[14,13]],1,Rd);P.line([[14,18],[16,15]],1,Rd);
+   P.line([[16,22],[20,19],[22,20]],1,Rd);P.line([[17,24],[21,23]],1,Rd);
+   const tail=(pts,c)=>P.line(pts,1,c);
+   tail([[15,27],[14,32],[12,37],[13,42],[16,44]],R);tail([[16,27],[17,33],[16,38],[18,42],[21,43]],Rd);tail([[14,27],[11,31],[9,36],[9,40]],R);
+   [[13,42],[16,44],[21,43],[9,40]].forEach(([x,y])=>{P.disc(x,y,1,Rl);P.px(x,y,1,1,R)});
+   // 中央火珠
+   P.disc(24,29,3,'#d9a92a');P.disc(24,29,2,'#f2c935');P.px(23,28,1,1,'#fff3c0');P.line([[24,25],[25,23],[24,22]],1,'#e0702a');
+ }},
+};
+// ===== 美化版郵票 v2：面額位置照原郵票（預覽用）48×60 =====
+const ART3={
+ 1:{pos:'tr',col:'#2f9a5a',name:'鳳梨釋迦',bg:'#e6f0d8',d:(P)=>{
+   P.line([[4,10],[16,13],[30,9]],2,'#6b4a24');P.leaf(10,9,13,4,-.25,'#2f7a3a','#5fae55');P.leaf(22,16,12,4,.5,'#2f7a3a','#5fae55');
+   const fruit=(cx,cy,r)=>{P.disc(cx,cy,r+1,'#3f7a2a');P.disc(cx,cy,r,'#8cc65a');
+     for(let y=-r+2;y<=r-1;y+=4)for(let x=-r+2+((Math.round(y/4))%2?2:0);x<=r-1;x+=4)if(x*x+y*y<=(r-1)*(r-1)){P.disc(cx+x,cy+y,2,'#6fae45');P.px(cx+x-1,cy+y-1,2,1,'#c6ea8f');P.px(cx+x+1,cy+y+1,1,1,'#3f7a2a')}};
+   fruit(16,34,12);fruit(34,42,10);P.px(15,20,2,3,'#6b4a24');
+ }},
+ 5:{pos:'tr',col:'#b8405a',name:'荔枝',bg:'#fbeef0',d:(P)=>{
+   P.leaf(9,7,13,4,.35,'#2f7a3a','#5fae55');P.leaf(26,5,12,3,-.2,'#2f7a3a','#5fae55');P.line([[16,6],[17,14],[15,22]],1,'#6b4a24');P.line([[17,14],[24,20]],1,'#6b4a24');
+   [[10,24,6],[21,23,6],[15,33,6],[27,32,5],[9,42,5],[20,43,6],[31,43,5]].forEach(([x,y,r])=>{P.disc(x,y,r+1,'#8f1f2a');P.disc(x,y,r,'#d8434b');P.dots(x,y,r,'#b22d3a',3);P.disc(x-2,y-2,2,'#f08a8a');P.px(x-3,y-3,1,1,'#ffd0d0');P.px(x,y+r-1,2,1,'#7fae55')});
+ }},
+ 8:{pos:'tr',col:'#e8a020',name:'香蕉',bg:'#f6f3dc',d:(P)=>{
+   P.leaf(37,40,24,7,-1.3,'#3f8a3a','#7fcf60');P.px(17,3,3,8,'#6b4a24');P.px(15,3,7,2,'#4a3218');
+   const ban=(x,y,c,hl,tip)=>{for(let k=0;k<9;k++){const dx=Math.round((k/8)**2*2.5);P.px(x+dx,y+k,2,1,c);P.px(x+dx,y+k,1,1,k>1&&k<8?hl:c)}P.px(x+2,y+9,2,1,tip);P.px(x,y-1,2,1,'#6b5a2a')};
+   const hand=(y,n,c,hl,x0)=>{for(let i=0;i<n;i++)ban(x0+i*3,y+(i%2),c,hl,'#5a4a1a')};
+   hand(9,7,'#f2c935','#fff0a0',5);hand(18,7,'#f0d040','#fff4b0',6);hand(27,7,'#d4d84a','#eef08a',5);hand(36,6,'#a8cc4a','#cce67a',7);hand(44,5,'#8cc04a','#b0d870',8);
+ }},
+ 10:{pos:'tr',col:'#6b7a1f',bg:'#f2f3ea',d:(P)=>{
+   P.leaf(13,40,28,7,-.95,'#2f7a3a','#6fbf55');P.line([[4,14],[14,18],[22,22]],1,'#6b5a2a');
+   for(let i=0;i<9;i++){const a=-.15+i*.2,x=22+Math.round(Math.cos(a)*7),y=22+Math.round(Math.sin(a)*4);
+     P.disc(x,y,2,'#7a1a2a');P.px(x-1,y-1,1,1,'#c84a5a');
+     for(let k=0;k<16;k++)P.px(x+Math.round(Math.cos(a)*k*.55),y+3+k,2,1,k<3?'#d8b030':k<12?'#f2c935':'#e0a020')}
+ }},
+ 15:{pos:'tl',col:'#8a7ab0',bg:'#f6f5ec',d:(P)=>{
+   P.leaf(12,42,22,5,-1.35,'#2f7a3a','#6fbf55');P.leaf(38,40,20,5,-1.75,'#2f7a3a','#6fbf55');P.line([[30,54],[30,20]],1,'#4f8a3a');
+   const fl=(x,y)=>{[[-6,-4],[6,-5],[-5,5],[5,5],[0,-8]].forEach(([dx,dy])=>P.line([[x,y],[x+dx,y+dy]],2,'#f2c935'));
+     [[-6,-4],[6,-5],[0,-8]].forEach(([dx,dy])=>P.px(x+dx,y+dy,2,2,'#e0a020'));P.disc(x,y+2,2,'#e8851f');P.px(x-1,y+1,2,1,'#fff0a0')};
+   fl(30,22);fl(24,34);fl(35,40);
+ }},
+ 28:{pos:'tr',col:'#a8b83a',name:'柚',bg:'#eef4dc',d:(P)=>{
+   P.leaf(26,6,16,5,.25,'#2f7a3a','#5fae55');P.leaf(40,14,12,4,-.6,'#2f7a3a','#5fae55');P.line([[18,4],[22,10]],1,'#6b4a24');
+   const pom=(cx,cy,s)=>{P.disc(cx,cy+3*s,Math.round(10*s)+1,'#a8b83a');P.disc(cx,cy-4*s,Math.round(7*s)+1,'#a8b83a');P.disc(cx,cy+3*s,Math.round(10*s),'#dce67a');P.disc(cx,cy-4*s,Math.round(7*s),'#dce67a');
+     P.disc(cx-3*s,cy-1*s,Math.round(4*s),'#eef4a8');P.disc(cx+5*s,cy+7*s,Math.round(4*s),'#c4d05a');P.px(cx,cy-Math.round(11*s),2,2,'#6b5a2a')};
+   pom(14,34,1);pom(31,38,1.05);
+ }},
+ 35:{pos:'tl',col:'#d9772f',bg:'#f3f6ec',d:(P)=>{
+   P.leaf(18,40,24,7,-.6,'#2f7a3a','#7fcf60');P.leaf(34,34,22,6,-1.2,'#2f7a3a','#6fbf55');P.leaf(12,26,16,5,.3,'#3f8a3a','#7fcf60');
+   const fl=(x,y)=>{P.disc(x,y,4,'#d8e0d0');P.disc(x,y,3,'#ffffff');P.px(x-1,y-2,3,2,'#e8f0e0');
+     for(let i=0;i<7;i++){const a=.2+i*.32;P.line([[x+Math.round(Math.cos(a)*3),y+Math.round(Math.sin(a)*3)],[x+Math.round(Math.cos(a)*8),y+Math.round(Math.sin(a)*8)]],1,'#ffffff')}
+     P.px(x+2,y-1,2,1,'#c9d8a8')};
+   fl(30,18);fl(37,28);fl(24,28);
+ }},
+ 43:{pos:'tl',col:'#8a6aa8',bg:'#fbf6f8',d:(P)=>{
+   P.line([[4,30],[14,26],[26,22],[44,18]],1,'#7fa86a');P.leaf(14,48,16,4,-.2,'#4f8a4a','#8fcf70');
+   const fl=(x,y,s=1)=>{[[-6,-2],[6,-3],[0,-7],[-4,5],[4,5]].forEach(([dx,dy])=>{P.disc(x+dx*s,y+dy*s,Math.round(4*s),'#e889b0');P.disc(x+dx*s,y+dy*s,Math.round(3*s),'#fde6ef');P.px(x+dx*s,y+dy*s,2,2,'#f7c6da')});
+     P.disc(x,y+1,3,'#c8306a');P.disc(x,y,2,'#fde6ef');P.px(x-1,y-1,2,2,'#f2c935')};
+   fl(30,26);fl(20,38,.9);fl(36,44,.85);
+ }},
+ 50:{pos:'br',col:'#c8283c',bg:'#fde9ea',strip:true,dy:-2,d:null},
+ 100:{pos:'br',col:'#4b3d94',bg:'#ecebf7',strip:true,dy:-3,d:null},
+};
+function stampArt3(v,sc=6,num=true){
+  const A=ART3[v],W=48,H=60,a=document.createElement('canvas');a.width=W;a.height=H;const g=a.getContext('2d');
+  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  const disc=(cx,cy,r,c)=>{g.fillStyle=c;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.6)g.fillRect(Math.round(cx+x),Math.round(cy+y),1,1)};
+  const line=(pts,w,c)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++)px(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n,w,w,c)}};
+  const leaf=(cx,cy,len,wd,ang,dark,light)=>{for(let t=-len/2;t<=len/2;t+=.5){const half=wd*Math.sqrt(Math.max(0,1-(2*t/len)**2));for(let s=-half;s<=half;s+=.5){const x=cx+Math.cos(ang)*t-Math.sin(ang)*s,y=cy+Math.sin(ang)*t+Math.cos(ang)*s;px(x,y,1,1,s<0?light:dark)}}
+    for(let t=-len/2+1;t<len/2-1;t+=.5)px(cx+Math.cos(ang)*t,cy+Math.sin(ang)*t,1,1,'#2f6a2a')};
+  const dots=(cx,cy,r,c,step)=>{for(let y=-r+1;y<r;y+=step)for(let x=-r+1+((y/step)%2?1:0);x<r;x+=step)if(x*x+y*y<(r-1)*(r-1))px(cx+x,cy+y,1,1,c)};
+  g.fillStyle='#fffdf7';g.fillRect(0,0,W,H);
+  const SH=A.strip?11:0;
+  px(4,4,W-8,H-8-SH,A.bg);
+  g.save();g.beginPath();g.rect(4,4,W-8,H-8-SH);g.clip();g.translate(0,A.dy||0);
+  const P={px,disc,line,leaf,dots};
+  if(A.d)A.d(P);else ART2[v].d(P);
+  g.restore();
+  if(!A.strip){g.fillStyle='rgba(255,253,247,.72)';g.fillRect(4,H-11,W-8,7)}
+  const hole=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx*dx+dy*dy<=1)g.clearRect(x+dx,y+dy,1,1)};
+  for(let x=2;x<W;x+=4){hole(x,0);hole(x,H-1)}for(let y=2;y<H;y+=4){hole(0,y);hole(W-1,y)}
+  const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const h=c.getContext('2d');h.imageSmoothingEnabled=false;h.drawImage(a,0,0,c.width,c.height);
+  // 下緣小字：左邊品名、右邊「胡鬧郵局」
+  h.fillStyle='#2b2233';h.textBaseline='middle';
+  if(A.strip){h.font=`700 ${3.8*sc}px "Noto Sans TC",sans-serif`;h.textAlign='left';h.fillStyle=A.col;h.fillText('胡鬧郵局',6*sc,(H-9.5)*sc)}
+  else{h.font=`700 ${3.6*sc}px "Noto Sans TC",sans-serif`;h.textAlign='right';h.fillText('胡鬧郵局',(W-6)*sc,(H-7.5)*sc);
+    if(A.name){h.textAlign='left';h.fillStyle=A.col;h.fillText(A.name,6*sc,(H-7.5)*sc)}}
+  if(num){const t=String(v),big=A.pos==='br'?(v>=100?11.5:13):(v>=10?15:17),f=`900 ${big*sc}px system-ui,sans-serif`;
+    h.font=f;h.lineJoin='round';h.lineWidth=sc*2;h.strokeStyle='#ffffff';h.fillStyle=A.col;h.textBaseline='top';
+    let x,y;if(A.pos==='tl'){h.textAlign='left';x=5.5*sc;y=5*sc}else if(A.pos==='tr'){h.textAlign='right';x=(W-5.5)*sc;y=5*sc}else{h.textAlign='right';x=(W-6)*sc;y=(H-5-big*.95)*sc}
+    h.strokeText(t,x,y);h.fillText(t,x,y)}
+  return c;
+}
+
+// ===== 橫式郵票（64×48），照原郵票方向 =====
+const ART4={
+ 1:{pos:'tr',col:'#2f9a5a',name:'鳳梨釋迦',bg:'#e6f0d8',d:(P)=>{
+   P.line([[4,8],[20,11],[40,7]],2,'#6b4a24');P.leaf(12,6,14,4,-.2,'#2f7a3a','#5fae55');P.leaf(30,14,14,4,.45,'#2f7a3a','#5fae55');P.leaf(4,16,10,3,.9,'#2f7a3a','#5fae55');
+   const fruit=(cx,cy,r)=>{P.disc(cx,cy,r+1,'#3f7a2a');P.disc(cx,cy,r,'#8cc65a');
+     for(let y=-r+2;y<=r-1;y+=4)for(let x=-r+2+((Math.round(y/4))%2?2:0);x<=r-1;x+=4)if(x*x+y*y<=(r-1)*(r-1)){P.disc(cx+x,cy+y,2,'#6fae45');P.px(cx+x-1,cy+y-1,2,1,'#c6ea8f');P.px(cx+x+1,cy+y+1,1,1,'#3f7a2a')}};
+   fruit(18,28,12);fruit(39,31,10);P.px(19,12,2,4,'#6b4a24');
+ }},
+ 5:{pos:'tr',col:'#b8405a',name:'荔枝',bg:'#fbeef0',d:(P)=>{
+   P.leaf(10,6,15,4,.25,'#2f7a3a','#5fae55');P.leaf(30,5,14,3,-.15,'#2f7a3a','#5fae55');P.leaf(42,9,10,3,.5,'#2f7a3a','#5fae55');
+   P.line([[22,4],[23,12],[20,18]],1,'#6b4a24');P.line([[23,12],[31,17]],1,'#6b4a24');
+   [[12,20,6],[24,19,6],[35,22,5],[17,30,6],[29,30,6],[40,32,5],[12,39,5],[23,39,5],[34,40,4]].forEach(([x,y,r])=>{P.disc(x,y,r+1,'#8f1f2a');P.disc(x,y,r,'#d8434b');P.dots(x,y,r,'#b22d3a',3);P.disc(x-2,y-2,2,'#f08a8a');P.px(x-3,y-3,1,1,'#ffd0d0')});
+ }},
+ 8:{pos:'tr',col:'#e8a020',name:'香蕉',bg:'#f6f3dc',d:(P)=>{
+   P.leaf(48,34,30,8,-1.15,'#3f8a3a','#7fcf60');P.leaf(56,22,18,5,-1.5,'#2f7a3a','#6fbf55');P.px(22,3,3,6,'#6b4a24');P.px(20,3,7,2,'#4a3218');
+   const ban=(x,y,c,hl)=>{for(let k=0;k<8;k++){const dx=Math.round((k/7)**2*2.5);P.px(x+dx,y+k,2,1,c);P.px(x+dx,y+k,1,1,k>1&&k<7?hl:c)}P.px(x+2,y+8,2,1,'#5a4a1a');P.px(x,y-1,2,1,'#6b5a2a')};
+   const hand=(y,n,c,hl,x0)=>{for(let i=0;i<n;i++)ban(x0+i*3,y+(i%2),c,hl)};
+   hand(8,8,'#f2c935','#fff0a0',11);hand(16,8,'#f0d040','#fff4b0',12);hand(24,7,'#d4d84a','#eef08a',13);hand(32,6,'#a8cc4a','#cce67a',15);
+ }},
+ 10:{pos:'tr',col:'#6b7a1f',bg:'#f2f3ea',d:(P)=>{
+   P.leaf(16,34,34,8,-.5,'#2f7a3a','#6fbf55');P.leaf(46,38,22,6,-.25,'#3f8a3a','#7fcf60');
+   P.line([[46,6],[40,10],[34,15]],1,'#6b5a2a');
+   for(let i=0;i<11;i++){const a=1.05+i*.16,cx=33,cy=16;
+     const x=cx+Math.round(Math.cos(a)*4),y=cy+Math.round(Math.sin(a)*3);
+     for(let k=0;k<16;k++)P.px(x+Math.cos(a)*k*.95,y+Math.sin(a)*k*.95,2,1,k<3?'#d8b030':k<11?'#f2c935':'#e0a020');
+     P.disc(x,y,2,'#7a1a2a');P.px(x-1,y-1,1,1,'#c84a5a')}
+ }},
+ 28:{pos:'tr',col:'#a8b83a',name:'柚',bg:'#eef4dc',d:(P)=>{
+   P.leaf(30,6,18,5,.15,'#2f7a3a','#5fae55');P.leaf(44,10,14,4,-.5,'#2f7a3a','#5fae55');P.leaf(14,5,12,3,-.3,'#2f7a3a','#5fae55');P.line([[22,4],[24,10]],1,'#6b4a24');
+   const pom=(cx,cy,s)=>{P.disc(cx,cy+3*s,Math.round(10*s)+1,'#a8b83a');P.disc(cx,cy-4*s,Math.round(7*s)+1,'#a8b83a');P.disc(cx,cy+3*s,Math.round(10*s),'#dce67a');P.disc(cx,cy-4*s,Math.round(7*s),'#dce67a');
+     P.disc(cx-3*s,cy-1*s,Math.round(4*s),'#eef4a8');P.disc(cx+5*s,cy+7*s,Math.round(4*s),'#c4d05a');P.px(cx,cy-Math.round(11*s),2,2,'#6b5a2a')};
+   pom(16,26,.95);pom(33,28,1.05);
+ }},
+ 35:{pos:'tl',col:'#d9772f',bg:'#f3f6ec',d:(P)=>{
+   P.leaf(22,32,36,9,-.45,'#2f7a3a','#7fcf60');P.leaf(46,28,26,7,-1.1,'#2f7a3a','#6fbf55');P.leaf(30,14,18,5,.35,'#3f8a3a','#7fcf60');
+   const fl=(x,y)=>{P.disc(x,y,4,'#d8e0d0');P.disc(x,y,3,'#ffffff');P.px(x-1,y-2,3,2,'#e8f0e0');
+     for(let i=0;i<7;i++){const a=.2+i*.32;P.line([[x+Math.round(Math.cos(a)*3),y+Math.round(Math.sin(a)*3)],[x+Math.round(Math.cos(a)*8),y+Math.round(Math.sin(a)*8)]],1,'#ffffff')}
+     P.px(x+2,y-1,2,1,'#c9d8a8')};
+   fl(38,14);fl(47,22);fl(30,24);fl(52,10);
+ }},
+ 43:{pos:'tl',col:'#8a6aa8',bg:'#fbf6f8',d:(P)=>{
+   P.line([[4,28],[18,24],[34,20],[60,14]],1,'#7fa86a');P.leaf(12,40,18,4,-.15,'#4f8a4a','#8fcf70');
+   const fl=(x,y,s=1)=>{[[-6,-2],[6,-3],[0,-7],[-4,5],[4,5]].forEach(([dx,dy])=>{P.disc(x+dx*s,y+dy*s,Math.round(4*s),'#e889b0');P.disc(x+dx*s,y+dy*s,Math.round(3*s),'#fde6ef');P.px(x+dx*s,y+dy*s,2,2,'#f7c6da')});
+     P.disc(x,y+1,3,'#c8306a');P.disc(x,y,2,'#fde6ef');P.px(x-1,y-1,2,2,'#f2c935')};
+   fl(24,28,.9);fl(38,22);fl(51,30,.9);
+ }},
+};
+function stampArt4(v,sc=6,num=true){
+  const A=ART4[v];if(!A)return stampArt3(v,sc,num);
+  const W=60,H=48,a=document.createElement('canvas');a.width=W;a.height=H;const g=a.getContext('2d');
+  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  const disc=(cx,cy,r,c)=>{g.fillStyle=c;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.6)g.fillRect(Math.round(cx+x),Math.round(cy+y),1,1)};
+  const line=(pts,w,c)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++)px(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n,w,w,c)}};
+  const leaf=(cx,cy,len,wd,ang,dark,light)=>{for(let t=-len/2;t<=len/2;t+=.5){const half=wd*Math.sqrt(Math.max(0,1-(2*t/len)**2));for(let s=-half;s<=half;s+=.5){const x=cx+Math.cos(ang)*t-Math.sin(ang)*s,y=cy+Math.sin(ang)*t+Math.cos(ang)*s;px(x,y,1,1,s<0?light:dark)}}
+    for(let t=-len/2+1;t<len/2-1;t+=.5)px(cx+Math.cos(ang)*t,cy+Math.sin(ang)*t,1,1,'#2f6a2a')};
+  const dots=(cx,cy,r,c,step)=>{for(let y=-r+1;y<r;y+=step)for(let x=-r+1+((y/step)%2?1:0);x<r;x+=step)if(x*x+y*y<(r-1)*(r-1))px(cx+x,cy+y,1,1,c)};
+  g.fillStyle='#fffdf7';g.fillRect(0,0,W,H);px(4,4,W-8,H-8,A.bg);
+  g.save();g.beginPath();g.rect(4,4,W-8,H-8);g.clip();const mx=x=>4+(x-4)*52/56;A.d({px:(x,y,w,h,c)=>px(mx(x),y,w,h,c),disc:(x,y,r,c)=>disc(mx(x),y,r,c),line:(pts,w,c)=>line(pts.map(([x,y])=>[mx(x),y]),w,c),leaf:(x,y,l,wd,an,d,lt)=>leaf(mx(x),y,l*.96,wd,an,d,lt),dots:(x,y,r,c,st)=>dots(mx(x),y,r,c,st)});g.restore();
+  g.fillStyle='rgba(255,253,247,.72)';g.fillRect(4,H-11,W-8,7);
+  const hole=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx*dx+dy*dy<=1)g.clearRect(x+dx,y+dy,1,1)};
+  for(let x=2;x<W;x+=4){hole(x,0);hole(x,H-1)}for(let y=2;y<H;y+=4){hole(0,y);hole(W-1,y)}
+  const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const h=c.getContext('2d');h.imageSmoothingEnabled=false;h.drawImage(a,0,0,c.width,c.height);
+  h.fillStyle='#2b2233';h.textBaseline='middle';h.font=`700 ${3.6*sc}px "Noto Sans TC",sans-serif`;h.textAlign='right';h.fillText('胡鬧郵局',(W-6)*sc,(H-7.5)*sc);
+  if(A.name){h.textAlign='left';h.fillStyle=A.col;h.fillText(A.name,6*sc,(H-7.5)*sc)}
+  if(num){const t=String(v),big=v>=10?12:14;h.font=`900 ${big*sc}px system-ui,sans-serif`;h.lineJoin='round';h.lineWidth=sc*2;h.strokeStyle='#ffffff';h.fillStyle=A.col;h.textBaseline='top';
+    let x=A.pos==='tl'?5.5*sc:(W-5.5)*sc;h.textAlign=A.pos==='tl'?'left':'right';h.strokeText(t,x,5*sc);h.fillText(t,x,5*sc)}
+  return c;
+}
+const STAMPS=[1,5,8,10,15,28,35,43,50,100];
+const STAMP_IMG={},stampImg=v=>STAMP_IMG[v]||(STAMP_IMG[v]=stampArt4(v,3,true));
+const isLand=v=>!!ART4[v];
+const STAMP_COL=v=>(ART3[v]&&ART3[v].col)||'#d7262e';
+const ADDRS=[[800,'高雄市新興區'],[802,'高雄市苓雅區'],[804,'高雄市鼓山區'],[806,'高雄市前鎮區'],[807,'高雄市三民區'],[813,'高雄市左營區'],[830,'高雄市鳳山區'],[100,'台北市中正區'],[106,'台北市大安區'],[110,'台北市信義區'],[220,'新北市板橋區'],[330,'桃園市桃園區'],[400,'台中市中區'],[407,'台中市西屯區'],[700,'台南市中西區'],[708,'台南市安平區'],[900,'屏東縣屏東市'],[970,'花蓮縣花蓮市'],[880,'澎湖縣馬公市'],[260,'宜蘭縣宜蘭市']];
 const BANDS=['#f2b01e','#6cb33f','#1f5fd1'];
 const JUNK=[
  {n:'便當',c:'#f2f2ee',b:'#c0392b',say:'阿伯的便當！'},
@@ -311,7 +541,7 @@ const NAMES=['王小明','陳阿嬤','林課長','黃大哥','張小姐','李老
 const RANKS=[[0,'實習窗口'],[1500,'郵務佐'],[4000,'郵務士'],[8000,'資深蓋章手'],[14000,'股長'],[22000,'郵戳之神']];
 const PHASES=[
  [20,'go','上班囉！','開始計分'],
- [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 ↓ →'],
+ [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 '+keyTxt('down',' ')],
  [34,'junk','櫃台很亂…','別蓋到奇怪的東西'],
  [42,'two','雙郵票！','蓋在中間可以一戳兩票'],
  [50,'vert','直式信封','郵票位置不一樣囉'],
@@ -327,10 +557,20 @@ const SPEC={h:[15,23,.3],big:[40,26,.6],two:[20,25,.3],four:[25,30,.3],v:[15,23,
 const CMP_W=[['顆雞蛋',55,'一顆約 55 克'],['顆芭樂',250,'一顆約 250 克'],['個排骨便當',450,'一個約 450 克'],['隻貓咪',4000,'一隻約 4 公斤'],['隻柴犬',10000,'一隻約 10 公斤'],['包米',25000,'一包 25 公斤裝']];
 const CMP_L=[['支原子筆',14,'一支約 14 公分'],['把長雨傘',90,'一把約 90 公分'],['個籃球框高',305,'籃框高 3.05 公尺'],['台公車',1200,'一台約 12 公尺'],['座高雄 85 大樓',37800,'約 378 公尺高']];
 const CMP_H=[['張撲克牌疊起來',.03,'一張約 0.3 毫米'],['罐鋁罐飲料',12,'一罐約 12 公分高'],['隻柴犬',40,'站著約 40 公分'],['個小學生',130,'約 130 公分高'],['個成年人',170,'約 170 公分高']];
-const TIP_GAME=[['two','兩張郵票的信，蓋在正中間可以一戳兩票。'],['four','四張郵票分成兩組，各蓋一下中間就好。'],['ink','印泥太淡只能拿「歪了一點」，看到補墨按鈕閃紅就快補。'],['flip','信放反了，郵票會跑到下排，用右鍵或 ↓ →。'],['pack','便利包看起來比較高，照郵票的左右位置抓時機就好。'],['','蓋到信封只扣分，郵票還沒滑過去都能補蓋。'],['','連擊每 10 下，分數倍率加 1，別斷！'],['','前十幾封信對準時圈圈會亮，跟著亮光練節奏。']];
+const TIP_GAME=[['two','兩張郵票的信，蓋在正中間可以一戳兩票。'],['four','四張郵票分成兩組，各蓋一下中間就好。'],['ink','印泥太淡只能拿「歪了一點」，看到補墨按鈕閃紅就快補。'],['flip','信放反了，郵票會跑到下排，用右鍵或下排的按鍵。'],['pack','便利包看起來比較高，照郵票的左右位置抓時機就好。'],['','蓋到信封只扣分，郵票還沒滑過去都能補蓋。'],['','連擊每 10 下，分數倍率加 1，別斷！'],['','前十幾封信對準時圈圈會亮，跟著亮光練節奏。']];
 const TIP_POST=['紅色郵筒收限時和航空郵件，綠色郵筒收普通郵件。','郵戳上的日期可以證明交寄時間，所以很多申請會寫「以郵戳為憑」。','國內平信 20 公克以內郵資 8 元，限時 15 元，掛號 28 元。','郵遞區號現在是 3+3 共 6 碼，寫完整分信更快。','便利包要貼郵票才能寄；便利袋則是已付郵資的。','橫式信封的郵票要貼在右上角，分信的時候最好找。','記得寫寄件人地址，萬一送不到才退得回來。'];
 const TIP_WHY={'漏蓋':'看郵票，不是看信封：郵票碰到虛線圈那一刻蓋最準。','退件':'有紅色「退回」字樣的信已經蓋過了，忍住不蓋還有 +30。','蓋到了':'便當、手機、存簿、貓都沒有郵票，看到就忍住，放過去還加 30 分。'};
 const GRACE=20,L0=24,L1=76,REACH=38;
+const ACTIONS=[['up','蓋上排'],['down','蓋下排（信放反時）'],['ink','補墨'],['pause','暫停／繼續']];
+const KEY_DEF={up:['ArrowUp','ArrowLeft'],down:['ArrowDown','ArrowRight'],ink:['KeyR','KeyF'],pause:['KeyP','Escape']};
+let KEYS=JSON.parse(JSON.stringify(KEY_DEF));
+try{const k=JSON.parse(localStorage.getItem('stampKeys')||'null');if(k&&ACTIONS.every(([a])=>Array.isArray(k[a])))KEYS=k}catch(e){}
+const saveKeys=()=>{try{localStorage.setItem('stampKeys',JSON.stringify(KEYS))}catch(e){}};
+const KN={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'空白鍵',Escape:'Esc',Enter:'Enter',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ControlLeft:'左 Ctrl',ControlRight:'右 Ctrl',AltLeft:'左 Alt',AltRight:'右 Alt',Tab:'Tab',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',CapsLock:'Caps Lock'};
+const keyName=c=>!c?'—':KN[c]||(c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?'數字鍵 '+c.slice(6):c);
+const keysOf=a=>KEYS[a].filter(Boolean);
+const keyTxt=(a,sep=' 或 ')=>keysOf(a).map(keyName).join(sep)||'（未設定）';
+const actionOf=code=>{for(const [a] of ACTIONS)if(KEYS[a].includes(code))return a;return null};
 let touchMode=false;try{touchMode=matchMedia('(pointer:coarse)').matches}catch(e){}
 let best=0;try{best=+localStorage.getItem('stampBest')||0}catch(e){}
 $('best0').textContent=best?'最佳紀錄 '+best:'';
@@ -359,7 +599,7 @@ function makeMail(forceFlip){
     else if(ph.vert&&r<.6)style='v';
     else if(t>25&&Math.random()<.15)style='big';
   }
-  const it={kind:'letter',style,flip,x:W+20*s,fy:0,vy:0,landed:true,done:false,ink:[],wob:Math.random()*6,to:pick(NAMES),thick:0};
+  const it={kind:'letter',style,flip,x:W+20*s,fy:0,vy:0,landed:true,done:false,ink:[],wob:Math.random()*6,to:pick(NAMES),from:pick(NAMES),addr:pick(ADDRS),thick:0};
   let w=LW(),h=LH();
   if(style==='big'){w*=1.2;h*=1.15}
   if(style==='two')w*=1.38;
@@ -374,6 +614,7 @@ function makeMail(forceFlip){
   else if(style==='pack')rxs=[crook?pick([26*s,w*.42,w*.76-22*s]):w*.76-22*s];
   else rxs=[crook?pick([26*s,w*.5,w-26*s,w*.72]):w-26*s];
   it.targets=rxs.map(rx=>({rx,ry:L0*s+(crook?rnd(-4,4)*s:0),rot:crook?rnd(-.45,.45):(style==='two'||style==='four'?rnd(-.08,.08):0),st:pick(STAMPS),lane:flip?1:0,done:false}));
+  if(it.from===it.to)it.from=pick(NAMES.filter(n=>n!==it.to));
   it.leftStamp=rxs.length===1&&rxs[0]<w*.4;
   it.hidx=nIdx[flip?1:0]++;
   return it;
@@ -477,7 +718,7 @@ function strike(lane){
 }
 
 function spec(it){return SPEC[it.style==='pack'?'pack'+it.no:it.style]||SPEC.h}
-function toPile(it){const [g,l,th]=spec(it);pile.push({g,l,th,pack:it.style==='pack',c:it.style==='pack'?it.band:it.targets[0].st[0],j:rnd(-3,3),r:rnd(-.08,.08)})}
+function toPile(it){const [g,l,th]=spec(it);pile.push({g,l,th,pack:it.style==='pack',c:it.style==='pack'?it.band:STAMP_COL(it.targets[0].st),j:rnd(-3,3),r:rnd(-.08,.08)})}
 const sum=k=>pile.reduce((a,p)=>a+p[k],0);
 function compare(v,list){let pk=list[0];for(const c of list)if(v/c[1]>=1)pk=c;const n=v/pk[1];return '約 '+(n<10?n.toFixed(1).replace(/\.0$/,''):Math.round(n))+' '+pk[0]+'（'+pk[2]+'）'}
 function fmtW(g){return g>=1000?(g/1000).toFixed(2)+' 公斤':Math.round(g)+' 公克'}
@@ -523,16 +764,45 @@ stage.addEventListener('pointerdown',e=>{
 $('pad').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();refill()});
 $('pad').addEventListener('click',e=>{e.stopPropagation();refill()});
 addEventListener('keydown',e=>{
+  if(capKey){keyCapture(e);return}
   if(e.repeat)return;
   if(e.code==='Escape'&&document.querySelector('.panel:not([hidden])')){document.querySelectorAll('.panel').forEach(p=>p.hidden=true);return}
-  if(e.code==='KeyP'||e.code==='Escape'){if(st==='play')pause();else if(st==='pause')resume();return}
+  const a=actionOf(e.code);
+  if(a==='pause'){e.preventDefault();if(st==='play')pause();else if(st==='pause')resume();return}
   if(st==='pause'||st==='count')return;
-  if(e.code==='KeyR'||e.code==='KeyF'){refill();return}
+  if(a==='ink'){refill();return}
   if(st==='play'){
-    if(e.code==='Space'||e.code==='KeyJ'||e.code==='ArrowUp'||e.code==='ArrowLeft'){e.preventDefault();touchMode=false;strike(0)}
-    else if(e.code==='KeyK'||e.code==='ArrowDown'||e.code==='ArrowRight'){e.preventDefault();touchMode=false;strike(1)}
+    if(a==='up'){e.preventDefault();touchMode=false;strike(0)}
+    else if(a==='down'){e.preventDefault();touchMode=false;strike(1)}
   }else if((e.code==='Space'||e.code==='Enter')&&document.activeElement.tagName!=='BUTTON'&&!document.querySelector('.panel:not([hidden])')){e.preventDefault();start()}
 });
+/* ---------- 按鍵設定 ---------- */
+let capKey=null;
+function renderKeys(msg){
+  const box=$('keyRows');box.textContent='';
+  for(const [a,label] of ACTIONS){
+    const row=document.createElement('div');row.className='krow';const lb=document.createElement('span');lb.textContent=label;row.append(lb);
+    [0,1].forEach(i=>{const b=document.createElement('button');b.type='button';b.className='kbtn'+(capKey&&capKey.a===a&&capKey.i===i?' cap':'');
+      b.textContent=capKey&&capKey.a===a&&capKey.i===i?'請按一個鍵…':keyName(KEYS[a][i]);b.setAttribute('aria-label',label+' 按鍵 '+(i+1));
+      b.addEventListener('click',()=>{capKey={a,i};renderKeys();$('keyMsg').textContent='按 Backspace 清除這格，按滑鼠點別處取消。'});row.append(b)});
+    box.append(row);
+  }
+  if(msg!==undefined)$('keyMsg').textContent=msg;
+  refreshKeyText();
+}
+function keyCapture(e){
+  e.preventDefault();e.stopPropagation();const {a,i}=capKey;capKey=null;
+  if(e.code==='Backspace'||e.code==='Delete'){KEYS[a][i]='';saveKeys();renderKeys('已清除。');return}
+  let note='';
+  for(const [b,lab] of ACTIONS)KEYS[b].forEach((c,j)=>{if(c===e.code&&!(b===a&&j===i)){KEYS[b][j]='';note='（已從「'+lab+'」移除這個鍵）'}});
+  KEYS[a][i]=e.code;saveKeys();renderKeys('設定好了：'+keyName(e.code)+note);
+}
+function refreshKeyText(){
+  const k=a=>keysOf(a).map(c=>'<kbd>'+keyName(c).replace(/</g,'&lt;')+'</kbd>').join(' 或 ')||'（未設定）';
+  $('pcKeys').innerHTML='<b>鍵盤</b>'+k('up')+'：蓋上排<br>'+k('down')+'：蓋下排<br>'+k('ink')+'：補墨<br>'+k('pause')+'：暫停';
+  $('helpUp').innerHTML=k('up');$('helpDown').innerHTML=k('down');$('helpInk').innerHTML=k('ink');$('helpPause').innerHTML=k('pause');
+}
+document.addEventListener('pointerdown',e=>{if(capKey&&!e.target.closest('.kbtn')){capKey=null;renderKeys('')}},true);
 $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();st==='pause'?resume():pause()});
 $('pauseBtn').addEventListener('pointerdown',e=>e.stopPropagation());
 $('resume').addEventListener('click',resume);$('restart').addEventListener('click',start);
@@ -544,6 +814,9 @@ document.querySelectorAll('.panel').forEach(p=>{p.addEventListener('pointerdown'
   if(can)$('fsBtn').hidden=false;
   $('fsBtn').addEventListener('click',async e=>{e.stopPropagation();try{await el.requestFullscreen();await screen.orientation.lock('landscape')}catch(err){$('fsBtn').textContent='這台不支援，請手動轉橫';$('fsBtn').disabled=true}});
 })();
+$('keyReset').addEventListener('click',()=>{KEYS=JSON.parse(JSON.stringify(KEY_DEF));saveKeys();capKey=null;renderKeys('已恢復預設按鍵。')});
+for(const id of ['keysBtn','keysBtn2'])$(id).addEventListener('click',e=>{e.stopPropagation();capKey=null;$('keys').hidden=false;$('keys').scrollTop=0;renderKeys('點一格，再按你想用的鍵。');$('keys').querySelector('.close').focus({preventScroll:true})});
+renderKeys('');
 $('go').addEventListener('click',start);$('again').addEventListener('click',start);
 
 /* ================= DRAW ================= */
@@ -557,29 +830,35 @@ function postmark(x,y,rot,a){
   ctx.lineWidth=1.6*s;for(let k=0;k<3;k++){ctx.beginPath();for(let i=0;i<=20;i++){const xx=R+4*s+i*3*s,yy=-8*s+k*8*s+Math.sin(i*.9)*2.5*s;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}
   ctx.restore();
 }
-function drawStampAt(cx,cy,rot,st){
+function drawStampAt(cx,cy,rot,v){
+  const img=stampImg(v),land=isLand(v),w=(land?40:32)*s,hh=(land?32:40)*s;
   ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
-  ctx.fillStyle='#fff';ctx.fillRect(-18*s,-18*s,36*s,40*s);ctx.fillStyle=st[0];ctx.fillRect(-14*s,-14*s,28*s,32*s);
-  ctx.fillStyle=st[1];ctx.beginPath();ctx.arc(0,0,7*s,0,7);ctx.fill();ctx.fillRect(-1*s,4*s,2*s,10*s);
+  ctx.fillStyle='rgba(43,34,51,.22)';ctx.fillRect(-w/2+1.5*s,-hh/2+2*s,w,hh);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(img,-w/2,-hh/2,w,hh);
   ctx.restore();
 }
-function zip(x,y,c){ctx.strokeStyle=c;ctx.lineWidth=1.2*s;for(let i=0;i<3;i++)ctx.strokeRect(x+i*13*s,y,10*s,12*s)}
+/* 信封：沿用《郵資不足！》的牛皮紙信封、紅框郵遞區號 */
+const KRAFT='#f3e3bd',KRAFT_EDGE='#c9a86a',INK='#2b2233';
+function kraft(w,h,big){ctx.fillStyle=big?'#ead39f':KRAFT;rr(0,0,w,h,3*s);ctx.fill();ctx.strokeStyle=KRAFT_EDGE;ctx.lineWidth=2.2*s;rr(1.1*s,1.1*s,w-2.2*s,h-2.2*s,3*s);ctx.stroke()}
+function zipBoxes(x,y,z,sz=12){const b=sz*s;ctx.font='900 '+(sz*.78)*s+'px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  String(z).split('').forEach((d,i)=>{const bx=x+i*(b+2*s);ctx.fillStyle='#fffaf0';ctx.fillRect(bx,y,b,b*1.15);ctx.strokeStyle='#d6453d';ctx.lineWidth=1.3*s;ctx.strokeRect(bx,y,b,b*1.15);ctx.fillStyle=INK;ctx.fillText(d,bx+b/2,y+b*.6)});return 3*(b+2*s)}
 function bodyEnvelope(it){
-  const {w,h}=it;
-  ctx.fillStyle=it.style==='big'?'#e8cfa4':'#fffdf7';rr(0,0,w,h,4*s);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1;ctx.stroke();
-  const zc=it.style==='big'?'#a0602c':'#d7262e';
-  if(it.leftStamp)zip(w-50*s,h-24*s,zc);else zip(10*s,10*s,zc);
-  const ax=it.leftStamp?w*.4:(it.style==='four'?w*.08:w*.3),ay=it.style==='four'?h*.78:h*.7;
-  ctx.fillStyle='#333';ctx.font='700 '+13*s+'px '+FONT;ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillText(it.to+' 收',ax,ay);
-  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(ax,ay-h*.22,w*(it.style==='four'?.25:.36),2*s);ctx.fillRect(ax,ay+h*.12,w*.28,2*s);
+  const {w,h}=it,four=it.style==='four';
+  kraft(w,h,it.style==='big');
+  ctx.fillStyle=INK;ctx.font='700 '+8.5*s+'px '+FONT;ctx.textBaseline='alphabetic';
+  if(it.leftStamp){ctx.textAlign='right';ctx.fillText('寄件人：'+it.from,w-8*s,h-8*s)}else{ctx.textAlign='left';ctx.fillText('寄件人：'+it.from,8*s,15*s)}
+  const zx=it.leftStamp?w*.36:10*s,zy=h*.38,zw=zipBoxes(zx,zy,it.addr[0],11);
+  ctx.fillStyle=INK;ctx.font='700 '+10*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it.addr[1],zx+zw+3*s,zy+7*s,Math.max(20*s,(it.leftStamp?w-8*s:w-Math.min(...it.targets.map(g=>g.rx))-24*s)-(zx+zw+3*s)));
+  ctx.font='900 '+15*s+'px '+FONT;ctx.textBaseline='alphabetic';ctx.fillText(it.to+' 收',it.leftStamp?w*.36:(four?12*s:w*.2),h*.84);
 }
 function bodyVertical(it){
   const {w,h}=it;
-  ctx.fillStyle='#fffdf7';rr(0,0,w,h,4*s);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1;ctx.stroke();
-  if(it.leftStamp)zip(w-46*s,h-22*s,'#d7262e');else zip(8*s,10*s,'#d7262e');
-  ctx.fillStyle='#333';ctx.font='700 '+13*s+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
-  const chars=[...(it.to+'收')];chars.forEach((c,i)=>ctx.fillText(c,w*.5,h*.36+i*15*s));
-  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(w*.24,h*.34,2*s,h*.5);ctx.fillRect(w*.76,h*.42,2*s,h*.42);
+  kraft(w,h,false);
+  zipBoxes(it.leftStamp?w-46*s:8*s,it.leftStamp?h-22*s:9*s,it.addr[0],9);
+  ctx.fillStyle=INK;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='900 '+14*s+'px '+FONT;[...(it.to+'收')].forEach((c,i)=>ctx.fillText(c,w*.5,h*.36+i*16*s));
+  ctx.font='700 '+8*s+'px '+FONT;[...it.addr[1]].forEach((c,i)=>ctx.fillText(c,w-12*s,h*.34+i*9.5*s));
+  [...('寄件人'+it.from)].forEach((c,i)=>ctx.fillText(c,11*s,h*.4+i*9*s));
 }
 function bodyPack(it){
   const {w,h}=it,bw=w*.2;
@@ -587,8 +866,9 @@ function bodyPack(it){
   ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(w*.1,h*.2);ctx.quadraticCurveTo(w*.4,h*.35,w*.7,h*.15);ctx.moveTo(w*.05,h*.75);ctx.quadraticCurveTo(w*.35,h*.6,w*.72,h*.85);ctx.stroke();
   ctx.fillStyle=it.band;ctx.fillRect(w-bw,0,bw,h);
   ctx.save();ctx.translate(w-bw/2,h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.font='900 '+18*s+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('POST',0,0);ctx.restore();
-  ctx.strokeStyle='#5b7fc4';ctx.lineWidth=1.2*s;ctx.strokeRect(w*.2,h*.42,w*.44,h*.42);
-  ctx.fillStyle='#333';ctx.font='700 '+12*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it.to+' 收',w*.24,h*.63);
+  const bx=w*.12,by=h*.4,bwid=w*.56,bh=h*.42;ctx.strokeStyle='#5b7fc4';ctx.lineWidth=1.2*s;ctx.strokeRect(bx,by,bwid,bh);
+  const zw=zipBoxes(bx+4*s,by+4*s,it.addr[0],9);ctx.fillStyle=INK;ctx.font='700 '+8*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it.addr[1],bx+6*s+zw,by+9*s);
+  ctx.font='900 '+12*s+'px '+FONT;ctx.fillText(it.to+' 收',bx+6*s,by+bh*.72);
   ctx.fillStyle='#333';ctx.font='900 '+10*s+'px '+FONT;ctx.fillText('郵局',8*s,h-11*s);ctx.fillStyle='#1f5fd1';ctx.fillText('便利包',34*s,h-11*s);ctx.fillStyle=it.band;ctx.fillText(it.no+'號包',70*s,h-11*s);
 }
 function drawMail(it){
@@ -668,7 +948,7 @@ function drawGuide(){
     const ty=laneY(L),hs=hintFor(L);
     if(hs>0){ctx.fillStyle='rgba(255,210,63,'+(.35*hs)+')';ctx.beginPath();ctx.arc(tx0,ty,(24+8*hs)*s,0,7);ctx.fill()}
     ctx.strokeStyle=hs>.75?'#ffd23f':(L?'rgba(127,200,255,.8)':'rgba(255,210,63,.75)');ctx.lineWidth=(2+hs*2)*s;ctx.setLineDash([6*s,6*s]);ctx.beginPath();ctx.arc(tx0,ty,24*s,0,7);ctx.stroke();ctx.setLineDash([]);
-    if(ph.flip){const lab=(L?'下排 ':'上排 ')+(L?(touchMode?'點線下方':'右鍵 ↓→'):(touchMode?'點線上方':'左鍵 ↑←'));ctx.font='900 '+12*s+'px '+FONT;const lw=ctx.measureText(lab).width+16*s;ctx.fillStyle='rgba(20,24,30,.85)';rr(6*s,ty-11*s,lw,22*s,11*s);ctx.fill();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=L?'#7fc8ff':'#ffd23f';ctx.fillText(lab,14*s,ty)}
+    if(ph.flip){const lab=(L?'下排 ':'上排 ')+(L?(touchMode?'點線下方':'右鍵 '+keyTxt('down','')):(touchMode?'點線上方':'左鍵 '+keyTxt('up','')));ctx.font='900 '+12*s+'px '+FONT;const lw=ctx.measureText(lab).width+16*s;ctx.fillStyle='rgba(20,24,30,.85)';rr(6*s,ty-11*s,lw,22*s,11*s);ctx.fill();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=L?'#7fc8ff':'#ffd23f';ctx.fillText(lab,14*s,ty)}
   }
   ctx.fillStyle='rgba(255,210,63,.9)';ctx.beginPath();ctx.moveTo(tx0-9*s,belt()+124*s);ctx.lineTo(tx0+9*s,belt()+124*s);ctx.lineTo(tx0,belt()+112*s);ctx.fill();
   if(touchMode&&ph.flip&&st==='play'){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2*s;ctx.setLineDash([10*s,10*s]);ctx.beginPath();const sy=splitY();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();ctx.setLineDash([]);}
@@ -689,7 +969,7 @@ function drawHand(){
   ctx.fillStyle='#fff';ctx.strokeStyle='#1c2433';ctx.lineWidth=3*s;
   rr(txx-7*s,hy-2*s,14*s,40*s,7*s);ctx.fill();ctx.stroke();
   rr(txx-7*s,hy+24*s,40*s,40*s,14*s);ctx.fill();ctx.stroke();
-  const msg=L?(touchMode?'點虛線下方！':'右鍵 或 ↓'):(touchMode?'點一下！':'點一下 或 ↑');
+  const msg=L?(touchMode?'點虛線下方！':'右鍵 或 '+keyName(keysOf('down')[0])):(touchMode?'點一下！':'點一下 或 '+keyName(keysOf('up')[0]));
   ctx.font='900 '+24*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=6*s;ctx.strokeStyle='#1c2433';ctx.strokeText(msg,txx+44*s,ty+8*s);ctx.fillStyle=L?'#7fc8ff':'#ffd23f';ctx.fillText(msg,txx+44*s,ty+8*s);
   ctx.restore();
 }
@@ -704,7 +984,7 @@ function drawPile(){
     const x=x0+col*colW+p.j*s;
     ctx.save();ctx.translate(x+18*s,y-th/2);ctx.rotate(p.r);
     ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(-18*s+2*s,-th/2+2*s,36*s,th);
-    ctx.fillStyle=p.pack?'#f4f5f2':'#fffdf7';ctx.fillRect(-18*s,-th/2,36*s,th);
+    ctx.fillStyle=p.pack?'#f4f5f2':KRAFT;ctx.fillRect(-18*s,-th/2,36*s,th);
     ctx.fillStyle=p.c;p.pack?ctx.fillRect(10*s,-th/2,8*s,th):ctx.fillRect(10*s,-th/2,6*s,Math.min(th,4*s));
     ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1;ctx.strokeRect(-18*s,-th/2,36*s,th);
     ctx.restore();
