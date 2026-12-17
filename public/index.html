@@ -42,6 +42,8 @@ header h1 small{display:block;font-size:12px;font-weight:500;opacity:.8}
 #mus:focus-visible{outline:2px solid #fff}
 #stage{flex:1;position:relative;touch-action:manipulation;cursor:pointer}
 canvas{display:block;width:100%;height:100%}
+@media(max-width:560px){header{padding:6px 10px;gap:8px}header h1{font-size:18px}header h1 small{display:none}.hud{gap:8px}.hud b{font-size:20px}#mus,#pauseBtn{padding:4px 9px;min-height:32px;font-size:12px}#lives i{width:18px;height:12px}}
+@media(max-height:480px){.ov{gap:8px;padding:12px}.ov h2{font-size:38px!important}.ov p{font-size:14px}.help div{padding:6px 10px;font-size:13px;line-height:1.5}.ov button{padding:10px 30px;font-size:17px}.ov .ghost{padding:7px 20px;font-size:14px}header{padding:4px 12px}header h1{font-size:17px}header h1 small{display:none}#mus,#pauseBtn{min-height:30px;padding:3px 10px}#pad{width:82px!important;height:52px!important;bottom:6px!important;font-size:14px!important;gap:3px!important}#pad .bar{width:58px}}
 #pad{position:absolute;left:calc(66% - 48px);bottom:16px;width:96px;height:72px;border:0;border-radius:14px;background:#1d2b4a;color:#fff;font-weight:900;font-size:17px;box-shadow:0 5px 0 #0c1426;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 #pad[hidden]{display:none}
 #pad:active{transform:translateY(3px);box-shadow:0 2px 0 #0c1426}
@@ -119,10 +121,10 @@ canvas{display:block;width:100%;height:100%}
     <div class="help">
       <div class="pc"><b>滑鼠</b>左鍵：蓋上排<br>右鍵：蓋下排（信放反時）</div>
       <div class="pc"><b>鍵盤</b><kbd>↑</kbd> 或 <kbd>←</kbd>：蓋上排<br><kbd>↓</kbd> 或 <kbd>→</kbd>：蓋下排<br><kbd>R</kbd>：補墨</div>
-      <div><b>手機</b>點畫面上半部：蓋上排<br>點下半部：蓋下排<br>下方的補墨按鈕：補墨</div>
+      <div><b>手機</b>點畫面：蓋上排<br>信放反時會出現虛線，點虛線下方：蓋下排<br>下方的補墨按鈕：補墨<br>橫著拿畫面更大</div>
     </div>
     <button id="go" type="button">開始上班</button>
-    <div class="row"><button class="ghost" id="infoBtn" type="button">遊戲說明</button><button class="ghost" id="logBtn" type="button">更新紀錄</button></div>
+    <div class="row"><button class="ghost" id="fsBtn" type="button" hidden>全螢幕橫向玩</button><button class="ghost" id="infoBtn" type="button">遊戲說明</button><button class="ghost" id="logBtn" type="button">更新紀錄</button></div>
     <p id="best0" style="opacity:.8;font-size:14px"></p>
   </div>
   <div class="ov panel" id="info" hidden>
@@ -131,8 +133,8 @@ canvas{display:block;width:100%;height:100%}
       <p>歡迎來到胡鬧郵局郵件處理股！信會在輸送帶上一封封滑過來，看準郵票經過虛線圈的那一刻，「啪」一聲蓋下郵戳。郵戳一定要壓到郵票才算數。手要快、眼要準，從實習窗口一路蓋成郵戳之神，當個真正的蓋戳快手。</p>
       <h4>操作</h4>
       <ul>
-        <li><b>上排</b>：滑鼠左鍵、<kbd>↑</kbd> 或 <kbd>←</kbd>、手機點畫面上半部</li>
-        <li><b>下排</b>（信放反時）：滑鼠右鍵、<kbd>↓</kbd> 或 <kbd>→</kbd>、手機點畫面下半部</li>
+        <li><b>上排</b>：滑鼠左鍵、<kbd>↑</kbd> 或 <kbd>←</kbd>、手機點畫面（出現虛線後點虛線上方）</li>
+        <li><b>下排</b>（信放反時）：滑鼠右鍵、<kbd>↓</kbd> 或 <kbd>→</kbd>、手機點虛線下方</li>
         <li><b>補墨</b>：<kbd>R</kbd> 或下方的補墨按鈕；<b>暫停</b>：<kbd>P</kbd>、<kbd>Esc</kbd> 或右上角按鈕</li>
       </ul>
       <h4>得分</h4>
@@ -171,6 +173,8 @@ canvas{display:block;width:100%;height:100%}
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/17</time>手機直拿畫面放大，也支援橫向玩</li>
+        <li><time>12/17</time>補墨按鈕移到下方偏右</li>
         <li><time>12/17</time>丟信一定落在蓋戳點後方；阿伯加速變溫和</li>
         <li><time>12/17</time>遊戲改名為《蓋戳快手》</li>
         <li><time>12/17</time>加入遊戲說明、分享預覽圖</li>
@@ -211,7 +215,15 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.ge
 const $=id=>document.getElementById(id);
 const FONT='"Noto Sans TC",system-ui,sans-serif';
 let W=800,H=500,s=1;
-function resize(){const dpr=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);s=Math.max(.55,Math.min(W/800,H/460))}
+let portrait=false,lastW=0;
+function resize(){
+  const dpr=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  portrait=H>W*1.1;
+  // 直拿：用比較窄的視野（約 500 單位寬）把畫面放大；橫拿：照原本比例
+  s=portrait?Math.min(1.3,Math.max(.6,W/440)):Math.max(.55,Math.min(W/800,H/460));
+  if(lastW&&Math.abs(W-lastW)/lastW>.15&&typeof st!=='undefined'&&st==='play')pause();
+  lastW=W;
+}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 
@@ -299,7 +311,7 @@ const NAMES=['王小明','陳阿嬤','林課長','黃大哥','張小姐','李老
 const RANKS=[[0,'實習窗口'],[1500,'郵務佐'],[4000,'郵務士'],[8000,'資深蓋章手'],[14000,'股長'],[22000,'郵戳之神']];
 const PHASES=[
  [20,'go','上班囉！','開始計分'],
- [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點下半部':'郵票跑到下排，按右鍵或 ↓ →'],
+ [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 ↓ →'],
  [34,'junk','櫃台很亂…','別蓋到奇怪的東西'],
  [42,'two','雙郵票！','蓋在中間可以一戳兩票'],
  [50,'vert','直式信封','郵票位置不一樣囉'],
@@ -328,7 +340,8 @@ const today=new Date(),ROC=(today.getFullYear()-1911)+'.'+(today.getMonth()+1)+'
 let st='idle',items=[],fx=[],marks=[],score=0,combo=0,maxCombo=0,lives=3,t=0,nextGap=0,slam=0,slamY=0,shake=0,perfects=0,stamped=0,last=0,beltOff=0;
 let dbgRun=false,pile=[],cd=0,cdLast=0,ph={},phIdx=0,banner=null,ink=1,hold=false,holdItem=null,holdLane=0,tutDone=[false,false],firstOf=[null,null],lastSpawn=null,nIdx=[0,0],dropT=0,uncleT=0;
 const ufo={mul:1,target:1,on:false,until:-99,t0:0,say:''};
-const LW=()=>150*s,LH=()=>96*s,belt=()=>H*.56,TX=()=>W*.42;
+const LW=()=>150*s,LH=()=>96*s,belt=()=>portrait?H*.46:H<420?H*.52:H*.56,TX=()=>portrait?Math.max(W*.3,110*s):W*.42;
+const splitY=()=>(laneY(0)+laneY(1))/2;
 const laneY=l=>belt()+(l?L1:L0)*s;
 function baseSpeed(){return Math.min(520,170+t*2+Math.floor(combo/10)*10)*s}
 function speed(){return hold?0:Math.min(baseSpeed()*ufo.mul,560*s)}
@@ -505,7 +518,7 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 stage.addEventListener('pointerdown',e=>{
   if(e.target.closest('button'))return;e.preventDefault();
   if(e.pointerType==='mouse'){touchMode=false;if(e.button===0)strike(0);else if(e.button===2)strike(1)}
-  else{touchMode=true;const r=stage.getBoundingClientRect();strike(e.clientY-r.top>r.height*.5?1:0)}
+  else{touchMode=true;const r=stage.getBoundingClientRect();strike(e.clientY-r.top>splitY()?1:0)}
 });
 $('pad').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();refill()});
 $('pad').addEventListener('click',e=>{e.stopPropagation();refill()});
@@ -526,6 +539,11 @@ $('resume').addEventListener('click',resume);$('restart').addEventListener('clic
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')pause()});
 for(const [b,p] of [['infoBtn','info'],['logBtn','log']]){$(b).addEventListener('click',e=>{e.stopPropagation();$(p).hidden=false;$(p).scrollTop=0;$(p).querySelector('.close').focus({preventScroll:true})})}
 document.querySelectorAll('.panel').forEach(p=>{p.addEventListener('pointerdown',e=>e.stopPropagation());p.querySelector('.close').addEventListener('click',()=>{p.hidden=true;$('go').focus()});p.addEventListener('click',e=>{if(e.target===p){p.hidden=true}})});
+(function(){
+  const el=document.documentElement,can=!!(el.requestFullscreen&&screen.orientation&&screen.orientation.lock)&&touchMode;
+  if(can)$('fsBtn').hidden=false;
+  $('fsBtn').addEventListener('click',async e=>{e.stopPropagation();try{await el.requestFullscreen();await screen.orientation.lock('landscape')}catch(err){$('fsBtn').textContent='這台不支援，請手動轉橫';$('fsBtn').disabled=true}});
+})();
 $('go').addEventListener('click',start);$('again').addEventListener('click',start);
 
 /* ================= DRAW ================= */
@@ -650,10 +668,10 @@ function drawGuide(){
     const ty=laneY(L),hs=hintFor(L);
     if(hs>0){ctx.fillStyle='rgba(255,210,63,'+(.35*hs)+')';ctx.beginPath();ctx.arc(tx0,ty,(24+8*hs)*s,0,7);ctx.fill()}
     ctx.strokeStyle=hs>.75?'#ffd23f':(L?'rgba(127,200,255,.8)':'rgba(255,210,63,.75)');ctx.lineWidth=(2+hs*2)*s;ctx.setLineDash([6*s,6*s]);ctx.beginPath();ctx.arc(tx0,ty,24*s,0,7);ctx.stroke();ctx.setLineDash([]);
-    if(ph.flip){const lab=(L?'下排 ':'上排 ')+(L?(touchMode?'點下半':'右鍵 ↓→'):(touchMode?'點上半':'左鍵 ↑←'));ctx.font='900 '+12*s+'px '+FONT;const lw=ctx.measureText(lab).width+16*s;ctx.fillStyle='rgba(20,24,30,.85)';rr(6*s,ty-11*s,lw,22*s,11*s);ctx.fill();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=L?'#7fc8ff':'#ffd23f';ctx.fillText(lab,14*s,ty)}
+    if(ph.flip){const lab=(L?'下排 ':'上排 ')+(L?(touchMode?'點線下方':'右鍵 ↓→'):(touchMode?'點線上方':'左鍵 ↑←'));ctx.font='900 '+12*s+'px '+FONT;const lw=ctx.measureText(lab).width+16*s;ctx.fillStyle='rgba(20,24,30,.85)';rr(6*s,ty-11*s,lw,22*s,11*s);ctx.fill();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=L?'#7fc8ff':'#ffd23f';ctx.fillText(lab,14*s,ty)}
   }
   ctx.fillStyle='rgba(255,210,63,.9)';ctx.beginPath();ctx.moveTo(tx0-9*s,belt()+124*s);ctx.lineTo(tx0+9*s,belt()+124*s);ctx.lineTo(tx0,belt()+112*s);ctx.fill();
-  if(touchMode&&ph.flip&&st==='play'){ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2*s;ctx.setLineDash([10*s,10*s]);ctx.beginPath();ctx.moveTo(0,H*.5);ctx.lineTo(W,H*.5);ctx.stroke();ctx.setLineDash([])}
+  if(touchMode&&ph.flip&&st==='play'){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2*s;ctx.setLineDash([10*s,10*s]);ctx.beginPath();const sy=splitY();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();ctx.setLineDash([]);}
 }
 function drawStamper(){
   const tx0=TX(),rest=laneY(0)-104*s,k=slam>0?Math.sin((1-slam)*Math.PI):0,y=rest+k*((slamY||laneY(0))-rest);
@@ -671,7 +689,7 @@ function drawHand(){
   ctx.fillStyle='#fff';ctx.strokeStyle='#1c2433';ctx.lineWidth=3*s;
   rr(txx-7*s,hy-2*s,14*s,40*s,7*s);ctx.fill();ctx.stroke();
   rr(txx-7*s,hy+24*s,40*s,40*s,14*s);ctx.fill();ctx.stroke();
-  const msg=L?(touchMode?'點下半部！':'右鍵 或 ↓'):(touchMode?'點一下！':'點一下 或 ↑');
+  const msg=L?(touchMode?'點虛線下方！':'右鍵 或 ↓'):(touchMode?'點一下！':'點一下 或 ↑');
   ctx.font='900 '+24*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=6*s;ctx.strokeStyle='#1c2433';ctx.strokeText(msg,txx+44*s,ty+8*s);ctx.fillStyle=L?'#7fc8ff':'#ffd23f';ctx.fillText(msg,txx+44*s,ty+8*s);
   ctx.restore();
 }
