@@ -163,19 +163,20 @@ canvas{display:block;width:100%;height:100%}
       <h4>會遇到的狀況</h4>
       <ol>
         <li>信放反了：郵票跑到下排</li>
-        <li>櫃台雜物：便當、手機、存簿、發票、貓</li>
+        <li>櫃台雜物：便當、手機、郵局存簿、發票、珍奶、鑰匙、老花眼鏡、號碼牌、印章、雨傘、睡著的貓</li>
         <li>雙郵票：蓋中間可以一戳兩票</li>
         <li>直式信封</li>
         <li>郵票貼歪</li>
+        <li>貓咪跳過輸送帶：牠經過戳圈時別蓋下去</li>
         <li>便利包：鼓鼓的，看起來比較高</li>
         <li>退件：已經有郵戳和「退回」字樣</li>
         <li>四張郵票：兩組各蓋一下中間</li>
         <li>印泥會乾：變淡要補墨</li>
         <li>阿伯踢到開關：輸送帶忽快忽慢</li>
-        <li>客人直接丟信：從天上掉下來</li>
+        <li>上下都有郵票（110 秒後）：上排、下排都要蓋</li>
       </ol>
       <h4>職級</h4>
-      <p>實習窗口 → 郵務佐（1,500）→ 郵務士（4,000）→ 資深蓋章手（8,000）→ 股長（14,000）→ 郵戳之神（22,000）</p>
+      <p id="rankList"></p>
       <button type="button" class="close">知道了</button>
     </div>
   </div>
@@ -192,6 +193,9 @@ canvas{display:block;width:100%;height:100%}
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/17</time>新增上下都貼郵票的信、會跳過去的貓</li>
+        <li><time>12/17</time>雜物變多、越後面信越密、職級增加到 15 階</li>
+        <li><time>12/17</time>拿掉丟信；地址只留郵遞區號</li>
         <li><time>12/17</time>電腦版可以自訂按鍵</li>
         <li><time>12/17</time>郵票、信封改用郵資不足的樣式</li>
         <li><time>12/17</time>手機直拿畫面放大，也支援橫向玩</li>
@@ -531,14 +535,20 @@ const STAMP_COL=v=>(ART3[v]&&ART3[v].col)||'#d7262e';
 const ADDRS=[[800,'高雄市新興區'],[802,'高雄市苓雅區'],[804,'高雄市鼓山區'],[806,'高雄市前鎮區'],[807,'高雄市三民區'],[813,'高雄市左營區'],[830,'高雄市鳳山區'],[100,'台北市中正區'],[106,'台北市大安區'],[110,'台北市信義區'],[220,'新北市板橋區'],[330,'桃園市桃園區'],[400,'台中市中區'],[407,'台中市西屯區'],[700,'台南市中西區'],[708,'台南市安平區'],[900,'屏東縣屏東市'],[970,'花蓮縣花蓮市'],[880,'澎湖縣馬公市'],[260,'宜蘭縣宜蘭市']];
 const BANDS=['#f2b01e','#6cb33f','#1f5fd1'];
 const JUNK=[
- {n:'便當',c:'#f2f2ee',b:'#c0392b',say:'阿伯的便當！'},
- {n:'手機',c:'#2b2f38',b:'#5f6b7d',say:'客人的手機啦！'},
- {n:'存簿',c:'#1f6fb3',b:'#0d3e66',say:'這是存簿不是信！'},
- {n:'發票',c:'#ffffff',b:'#9aa3ad',say:'發票蓋了不能對獎'},
- {n:'貓',c:'#f0a64b',b:'#8a4f12',say:'喵！？'}
+ {n:'便當',w:122,h:80,say:'阿伯的便當！'},
+ {n:'手機',w:62,h:104,say:'客人的手機啦！'},
+ {n:'存簿',w:124,h:86,say:'這是存簿不是信！'},
+ {n:'發票',w:66,h:106,say:'發票蓋了不能對獎'},
+ {n:'珍奶',w:58,h:100,say:'我的珍奶！還沒喝耶'},
+ {n:'鑰匙',w:104,h:62,say:'我家鑰匙啦！'},
+ {n:'眼鏡',w:112,h:50,say:'阿嬤的老花眼鏡！'},
+ {n:'號碼牌',w:86,h:60,say:'號碼牌被你蓋掉了'},
+ {n:'印章',w:96,h:72,say:'印章蓋印章？'},
+ {n:'雨傘',w:164,h:42,say:'誰的傘放在這？'},
+ {n:'貓',w:110,h:80,say:'喵！？'}
 ];
 const NAMES=['王小明','陳阿嬤','林課長','黃大哥','張小姐','李老師','吳先生','蔡同學','鄭老闆','許阿伯','高雄阿姨','郭店長'];
-const RANKS=[[0,'實習窗口'],[1500,'郵務佐'],[4000,'郵務士'],[8000,'資深蓋章手'],[14000,'股長'],[22000,'郵戳之神']];
+const RANKS=[[0,'實習窗口'],[800,'見習郵務佐'],[2000,'郵務佐'],[3500,'郵務士'],[5500,'資深郵務士'],[8000,'蓋章小能手'],[11000,'窗口紅人'],[15000,'股長'],[20000,'課長'],[26000,'經理'],[33000,'副局長'],[42000,'局長'],[55000,'郵戳達人'],[70000,'郵戳之神'],[90000,'傳說中的蓋戳快手']];
 const PHASES=[
  [20,'go','上班囉！','開始計分'],
  [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 '+keyTxt('down',' ')],
@@ -551,9 +561,11 @@ const PHASES=[
  [82,'four','四張郵票！','兩戳搞定'],
  [90,'ink','印泥會乾喔','變淡了就按補墨'],
  [100,'uncle','阿伯在附近…','輸送帶會忽快忽慢'],
- [110,'drop','客人直接丟信！','注意天上掉下來的'],
+ [62,'catjump','貓咪跑進來了','牠跳過去時別蓋下去'],
+ [110,'both','上下都有郵票！','上排、下排都要蓋'],
 ];
-const SPEC={h:[15,23,.3],big:[40,26,.6],two:[20,25,.3],four:[25,30,.3],v:[15,23,.3],pack1:[300,28,3],pack2:[500,33,4],pack3:[800,38,5]};
+PHASES.sort((a,b)=>a[0]-b[0]);
+const SPEC={both:[20,26,.3],h:[15,23,.3],big:[40,26,.6],two:[20,25,.3],four:[25,30,.3],v:[15,23,.3],pack1:[300,28,3],pack2:[500,33,4],pack3:[800,38,5]};
 const CMP_W=[['顆雞蛋',55,'一顆約 55 克'],['顆芭樂',250,'一顆約 250 克'],['個排骨便當',450,'一個約 450 克'],['隻貓咪',4000,'一隻約 4 公斤'],['隻柴犬',10000,'一隻約 10 公斤'],['包米',25000,'一包 25 公斤裝']];
 const CMP_L=[['支原子筆',14,'一支約 14 公分'],['把長雨傘',90,'一把約 90 公分'],['個籃球框高',305,'籃框高 3.05 公尺'],['台公車',1200,'一台約 12 公尺'],['座高雄 85 大樓',37800,'約 378 公尺高']];
 const CMP_H=[['張撲克牌疊起來',.03,'一張約 0.3 毫米'],['罐鋁罐飲料',12,'一罐約 12 公分高'],['隻柴犬',40,'站著約 40 公分'],['個小學生',130,'約 130 公分高'],['個成年人',170,'約 170 公分高']];
@@ -578,7 +590,7 @@ const today=new Date(),ROC=(today.getFullYear()-1911)+'.'+(today.getMonth()+1)+'
 
 /* ================= STATE ================= */
 let st='idle',items=[],fx=[],marks=[],score=0,combo=0,maxCombo=0,lives=3,t=0,nextGap=0,slam=0,slamY=0,shake=0,perfects=0,stamped=0,last=0,beltOff=0;
-let dbgRun=false,pile=[],cd=0,cdLast=0,ph={},phIdx=0,banner=null,ink=1,hold=false,holdItem=null,holdLane=0,tutDone=[false,false],firstOf=[null,null],lastSpawn=null,nIdx=[0,0],dropT=0,uncleT=0;
+let bothN=0,catJ=null,catT=0,dbgRun=false,pile=[],cd=0,cdLast=0,ph={},phIdx=0,banner=null,ink=1,hold=false,holdItem=null,holdLane=0,tutDone=[false,false],firstOf=[null,null],lastSpawn=null,nIdx=[0,0],dropT=0,uncleT=0;
 const ufo={mul:1,target:1,on:false,until:-99,t0:0,say:''};
 const LW=()=>150*s,LH=()=>96*s,belt=()=>portrait?H*.46:H<420?H*.52:H*.56,TX=()=>portrait?Math.max(W*.3,110*s):W*.42;
 const splitY=()=>(laneY(0)+laneY(1))/2;
@@ -593,7 +605,8 @@ function makeMail(forceFlip){
   const flip=forceFlip||(ph.flip&&Math.random()<.4);
   let style='h';const r=Math.random();
   if(!forceFlip){
-    if(ph.four&&r<.12)style='four';
+    if(ph.both&&Math.random()<.2)style='both';
+    else if(ph.four&&r<.12)style='four';
     else if(ph.two&&r<.32)style='two';
     else if(ph.pack&&r<.46)style='pack';
     else if(ph.vert&&r<.6)style='v';
@@ -604,6 +617,7 @@ function makeMail(forceFlip){
   if(style==='big'){w*=1.2;h*=1.15}
   if(style==='two')w*=1.38;
   if(style==='four')w*=2;
+  if(style==='both')w*=1.12;
   if(style==='v'){w=100*s;h=150*s}
   if(style==='pack'){it.no=1+(Math.random()*3|0);w=(150+it.no*22)*s;h=(100+it.no*8)*s;it.thick=22*s;it.band=BANDS[it.no-1]}
   it.w=w;it.h=h;
@@ -614,24 +628,27 @@ function makeMail(forceFlip){
   else if(style==='pack')rxs=[crook?pick([26*s,w*.42,w*.76-22*s]):w*.76-22*s];
   else rxs=[crook?pick([26*s,w*.5,w-26*s,w*.72]):w-26*s];
   it.targets=rxs.map(rx=>({rx,ry:L0*s+(crook?rnd(-4,4)*s:0),rot:crook?rnd(-.45,.45):(style==='two'||style==='four'?rnd(-.08,.08):0),st:pick(STAMPS),lane:flip?1:0,done:false}));
+  if(style==='both'){const rx2=pick([26*s,w*.42]);it.targets.push({rx:rx2,ry:L1*s,rot:rnd(-.08,.08),st:pick(STAMPS),lane:flip?0:1,done:false})}
   if(it.from===it.to)it.from=pick(NAMES.filter(n=>n!==it.to));
   it.leftStamp=rxs.length===1&&rxs[0]<w*.4;
-  it.hidx=nIdx[flip?1:0]++;
+  it.hidx=style==='both'?(bothN++<3?0:20):nIdx[flip?1:0]++;
   return it;
 }
 function makeBad(){
   if(ph.ret&&Math.random()<.45){const it=makeMail();it.kind='ret';it.say=pick(['這封蓋過了！','退件不用再蓋啦','重複蓋章！']);it.ink=it.targets.map(g=>({dx:it.flip?it.w-g.rx:g.rx,lane:g.lane,rot:rnd(-.3,.3),a:.9}));return it}
-  const j=pick(JUNK),w=(j.n==='貓'?110:j.n==='發票'?70:120)*s,h=(j.n==='發票'?110:80)*s;
+  const j=pick(JUNK),w=j.w*s,h=j.h*s;
   return {kind:'junk',j,say:j.say,x:W+20*s,w,h,fy:0,vy:0,landed:true,done:false,ink:[],thick:0};
 }
 function spawn(){
   let it;
   if(ph.flip&&!firstOf[1])it=makeMail(true);
-  else if(ph.junk&&Math.random()<(ph.ret?.22:.15))it=makeBad();
+  else if(ph.junk&&Math.random()<(ph.ret?.22:.15)+Math.min(.08,Math.max(0,(t-120)/800)))it=makeBad();
   else it=makeMail();
   if(it.kind==='letter'){const L=it.flip?1:0;if(!firstOf[L])firstOf[L]=it}
   items.push(it);lastSpawn=it;
-  nextGap=(1.1+Math.random()*1.5)*LW()*(t>30?.9:1)*(t<GRACE?1.3:1);
+  // 越後面越密：30 秒後間距逐步縮小，約 200 秒時縮到 6 成
+  const dens=t<GRACE?1.3:t<30?1:Math.max(.6,.9-(t-30)*.0018);
+  nextGap=(1.1+Math.random()*1.5)*LW()*dens;
 }
 function tryDrop(){
   // 先決定落地位置：郵票一定落在蓋戳點後面，至少留約 0.7 秒反應；掉落途中照樣被輸送帶帶著走（可以從右側斜斜飛進來）
@@ -684,6 +701,7 @@ function strike(lane){
   const y=laneY(lane)-(it?it.thick:0);
   slamY=y;
   if(ph.ink&&ink<=.02){slam=1;SFX.dry();combo=0;pop(x,y-72*s,'沒墨了！快補墨','#ffb3b3',22);return}
+  if(catHit(y)&&!(ph.ink&&ink<=.02)){slam=1;SFX.stamp();SFX.meow();shake=.3;pop(TX(),y-72*s,'蓋到貓了！喵嗚！','#ffd23f',24);catJ.vx*=1.8;hurt('你蓋到跳過去的貓…');return}
   if(hold&&it===holdItem&&!it.targets.some(g=>!g.done&&g.lane===lane&&Math.abs(tx(it,g)-x)<=REACH*s)){slam=1;SFX.dry();pop(x,y-72*s,'是另一排喔','#fff',22);return}
   slam=1;SFX.stamp();
   const a=ph.ink?Math.max(.12,ink):1,rot=(Math.random()-.5)*.6;
@@ -728,7 +746,7 @@ function resume(){if(st!=='pause')return;$('pz').hidden=true;st='count';cd=3;cdL
 function start(){
   au();
   items=[];fx=[];marks=[];score=0;combo=0;maxCombo=0;lives=3;t=0;nextGap=0;perfects=0;stamped=0;slam=0;
-  pile=[];cd=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
+  pile=[];cd=0;bothN=0;catJ=null;catT=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
   Object.assign(ufo,{mul:1,target:1,on:false,until:-99});
   dbgRun=false;const dbg=location.hash.match(/^#t-(\d+)$/);if(dbg){dbgRun=true;t=+dbg[1];tutDone[0]=true;if(t>=26){tutDone[1]=true;firstOf[1]={}}}
   $('sc').textContent=0;setLives();inkUI();$('pad').hidden=true;$('start').hidden=true;$('end').hidden=true;
@@ -740,6 +758,7 @@ function over(why){
   if(score>best&&!dbgRun){best=score;try{localStorage.setItem('stampBest',best)}catch(e){}}
   let r=RANKS[0][1];for(const [m,n] of RANKS)if(score>=m)r=n;
   $('why').textContent=why;$('final').textContent=score;$('rank').textContent=r;
+  {const ri=RANKS.findIndex(x=>x[1]===r),nx=RANKS[ri+1];$('rank').textContent=r+(nx?'　再 '+(nx[0]-score).toLocaleString()+' 分升為「'+nx[1]+'」':'　（最高職級）')}
   $('stats').textContent='撐了 '+Math.floor(t)+' 秒・蓋好 '+pile.length+' 封・完美 '+perfects+' 次・最高連擊 '+maxCombo+'・最佳紀錄 '+best;
   const W_=sum('g'),L_=sum('l'),T_=sum('th');
   const rows=pile.length?[['總重量',fmtW(W_),compare(W_,CMP_W)],['排成一列',fmtL(L_),compare(L_,CMP_L)],['疊起來',fmtL(T_),compare(T_,CMP_H)]]:[['今天的成果','0 封','信都還在輸送帶上流浪…']];
@@ -817,6 +836,7 @@ document.querySelectorAll('.panel').forEach(p=>{p.addEventListener('pointerdown'
 $('keyReset').addEventListener('click',()=>{KEYS=JSON.parse(JSON.stringify(KEY_DEF));saveKeys();capKey=null;renderKeys('已恢復預設按鍵。')});
 for(const id of ['keysBtn','keysBtn2'])$(id).addEventListener('click',e=>{e.stopPropagation();capKey=null;$('keys').hidden=false;$('keys').scrollTop=0;renderKeys('點一格，再按你想用的鍵。');$('keys').querySelector('.close').focus({preventScroll:true})});
 renderKeys('');
+$('rankList').textContent=RANKS.map(([n,m],i)=>m+(i?'（'+n.toLocaleString()+'）':'')).join(' → ');
 $('go').addEventListener('click',start);$('again').addEventListener('click',start);
 
 /* ================= DRAW ================= */
@@ -848,8 +868,8 @@ function bodyEnvelope(it){
   ctx.fillStyle=INK;ctx.font='700 '+8.5*s+'px '+FONT;ctx.textBaseline='alphabetic';
   if(it.leftStamp){ctx.textAlign='right';ctx.fillText('寄件人：'+it.from,w-8*s,h-8*s)}else{ctx.textAlign='left';ctx.fillText('寄件人：'+it.from,8*s,15*s)}
   const zx=it.leftStamp?w*.36:10*s,zy=h*.38,zw=zipBoxes(zx,zy,it.addr[0],11);
-  ctx.fillStyle=INK;ctx.font='700 '+10*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it.addr[1],zx+zw+3*s,zy+7*s,Math.max(20*s,(it.leftStamp?w-8*s:w-Math.min(...it.targets.map(g=>g.rx))-24*s)-(zx+zw+3*s)));
-  ctx.font='900 '+15*s+'px '+FONT;ctx.textBaseline='alphabetic';ctx.fillText(it.to+' 收',it.leftStamp?w*.36:(four?12*s:w*.2),h*.84);
+  
+  ctx.font='900 '+15*s+'px '+FONT;ctx.textBaseline='alphabetic';ctx.fillText(it.to+' 收',it.style==='both'?(it.targets[1].rx<w*.3?w*.42:12*s):it.leftStamp?w*.36:(four?12*s:w*.2),it.style==='both'?h*.66:h*.84);
 }
 function bodyVertical(it){
   const {w,h}=it;
@@ -857,7 +877,7 @@ function bodyVertical(it){
   zipBoxes(it.leftStamp?w-46*s:8*s,it.leftStamp?h-22*s:9*s,it.addr[0],9);
   ctx.fillStyle=INK;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='900 '+14*s+'px '+FONT;[...(it.to+'收')].forEach((c,i)=>ctx.fillText(c,w*.5,h*.36+i*16*s));
-  ctx.font='700 '+8*s+'px '+FONT;[...it.addr[1]].forEach((c,i)=>ctx.fillText(c,w-12*s,h*.34+i*9.5*s));
+  ctx.font='700 '+8*s+'px '+FONT;
   [...('寄件人'+it.from)].forEach((c,i)=>ctx.fillText(c,11*s,h*.4+i*9*s));
 }
 function bodyPack(it){
@@ -867,7 +887,7 @@ function bodyPack(it){
   ctx.fillStyle=it.band;ctx.fillRect(w-bw,0,bw,h);
   ctx.save();ctx.translate(w-bw/2,h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.font='900 '+18*s+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('POST',0,0);ctx.restore();
   const bx=w*.12,by=h*.4,bwid=w*.56,bh=h*.42;ctx.strokeStyle='#5b7fc4';ctx.lineWidth=1.2*s;ctx.strokeRect(bx,by,bwid,bh);
-  const zw=zipBoxes(bx+4*s,by+4*s,it.addr[0],9);ctx.fillStyle=INK;ctx.font='700 '+8*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(it.addr[1],bx+6*s+zw,by+9*s);
+  zipBoxes(bx+4*s,by+4*s,it.addr[0],9);ctx.fillStyle=INK;ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.font='900 '+12*s+'px '+FONT;ctx.fillText(it.to+' 收',bx+6*s,by+bh*.72);
   ctx.fillStyle='#333';ctx.font='900 '+10*s+'px '+FONT;ctx.fillText('郵局',8*s,h-11*s);ctx.fillStyle='#1f5fd1';ctx.fillText('便利包',34*s,h-11*s);ctx.fillStyle=it.band;ctx.fillText(it.no+'號包',70*s,h-11*s);
 }
@@ -884,22 +904,111 @@ function drawMail(it){
   for(const m of it.ink)postmark(x+m.dx,laneY(m.lane)-d+it.fy+wob,m.rot,m.a);
 }
 function drawJunk(it){
-  const y=itemTop(it)+it.fy,{x,w,h,j}=it;
-  ctx.fillStyle='rgba(0,0,0,.18)';rr(x+4*s,y+6*s,w,h,8*s);ctx.fill();
-  if(j.n==='貓'){
-    ctx.fillStyle=j.c;ctx.beginPath();ctx.ellipse(x+w*.55,y+h*.62,w*.42,h*.36,0,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(x+w*.25,y+h*.38,h*.27,0,7);ctx.fill();
-    ctx.beginPath();ctx.moveTo(x+w*.1,y+h*.25);ctx.lineTo(x+w*.12,y);ctx.lineTo(x+w*.24,y+h*.14);ctx.moveTo(x+w*.27,y+h*.13);ctx.lineTo(x+w*.38,y);ctx.lineTo(x+w*.42,y+h*.26);ctx.fill();
-    ctx.strokeStyle=j.b;ctx.lineWidth=3*s;ctx.beginPath();ctx.moveTo(x+w*.95,y+h*.6);ctx.quadraticCurveTo(x+w*1.08,y+h*.2,x+w*.98,y+h*.05);ctx.stroke();
-    ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x+w*.19,y+h*.36,2.5*s,0,7);ctx.arc(x+w*.31,y+h*.36,2.5*s,0,7);ctx.fill();
-  }else{
-    ctx.fillStyle=j.c;rr(x,y,w,h,(j.n==='手機'?12:5)*s);ctx.fill();ctx.strokeStyle=j.b;ctx.lineWidth=3*s;ctx.stroke();
-    if(j.n==='便當'){ctx.fillStyle=j.b;ctx.fillRect(x+w*.45,y,6*s,h);ctx.fillRect(x,y+h*.45,w,5*s)}
-    if(j.n==='手機'){ctx.fillStyle='#7fb7e6';rr(x+6*s,y+8*s,w-12*s,h-16*s,4*s);ctx.fill()}
-    if(j.n==='發票'){ctx.fillStyle='#aaa';for(let i=0;i<5;i++)ctx.fillRect(x+10*s,y+30*s+i*12*s,w-20*s,3*s)}
-    ctx.fillStyle=j.n==='手機'?'#123':j.n==='存簿'?'#fff':'#333';ctx.font='900 '+16*s+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(j.n==='存簿'?'郵局存簿':j.n==='發票'?'統一發票':j.n,x+w/2,y+(j.n==='發票'?18*s:h/2));
-  }
+  const y=itemTop(it)+it.fy,{x,w,h,j}=it,S=s;
+  const T=(txt,tx,ty,size,col,wt=900,al='center')=>{ctx.fillStyle=col;ctx.font=wt+' '+size*S+'px '+FONT;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(txt,tx,ty)};
+  ctx.save();
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+w/2+3*S,y+h+3*S,w*.48,6*S,0,0,7);ctx.fill();
+  switch(j.n){
+  case '便當':{
+    ctx.fillStyle='#b93a2c';rr(x,y+8*S,w,h-8*S,8*S);ctx.fill();
+    ctx.fillStyle='#e9e2cf';rr(x+3*S,y,w-6*S,h-14*S,8*S);ctx.fill();ctx.strokeStyle='#cfc6ae';ctx.lineWidth=2*S;ctx.stroke();
+    ctx.fillStyle='#2f6d3a';ctx.fillRect(x+w*.5-3*S,y-1*S,6*S,h);ctx.fillRect(x,y+h*.42,w,5*S);
+    ctx.fillStyle='#fff';rr(x+w*.12,y+h*.12,w*.3,h*.22,3*S);ctx.fill();T('排骨',x+w*.27,y+h*.23,11,'#b93a2c');
+    ctx.fillStyle='#8a5a2b';ctx.fillRect(x+w*.62,y+h*.14,w*.3,3*S);ctx.fillRect(x+w*.62,y+h*.22,w*.3,3*S);break}
+  case '手機':{
+    ctx.fillStyle='#22252c';rr(x,y,w,h,10*S);ctx.fill();
+    ctx.fillStyle='#dfefff';rr(x+4*S,y+9*S,w-8*S,h-18*S,4*S);ctx.fill();
+    ctx.fillStyle='#22252c';rr(x+w/2-8*S,y+3*S,16*S,3*S,2*S);ctx.fill();
+    [[.18,'#6fd36a',.6],[.38,'#fff',.7],[.58,'#6fd36a',.45],[.76,'#fff',.62]].forEach(([yy,c,ww],i)=>{ctx.fillStyle=c;rr(i%2?x+7*S:x+w-7*S-(w-14*S)*ww,y+h*yy,(w-14*S)*ww,9*S,4*S);ctx.fill()});
+    T('12:08',x+w/2,y+14*S,7,'#335',700);break}
+  case '存簿':{
+    // 後面露出的內頁
+    ctx.fillStyle='#fbfbf3';ctx.fillRect(x+w*.12,y-6*S,w*.88,h*.9);ctx.fillStyle='#cfe39a';for(let i=0;i<5;i++)ctx.fillRect(x+w*.12,y-6*S+i*9*S+4*S,w*.88,4*S);
+    ctx.fillStyle='#e05a3a';T('結餘 BALANCE',x+w*.8,y-2*S,6,'#d9532f',700);
+    // 封面
+    const cx=x,cy=y+4*S,cw=w*.86,ch=h-4*S;
+    ctx.fillStyle='#b7d12f';rr(cx,cy,cw,ch,4*S);ctx.fill();
+    ctx.save();rr(cx,cy,cw,ch,4*S);ctx.clip();ctx.strokeStyle='rgba(120,150,20,.55)';ctx.lineWidth=1.2*S;
+    for(let yy=cy+ch*.22;yy<cy+ch;yy+=10*S)for(let xx=cx+((yy/10/S|0)%2?5*S:0);xx<cx+cw;xx+=10*S){ctx.beginPath();ctx.moveTo(xx,yy-3.5*S);ctx.lineTo(xx+3.5*S,yy);ctx.lineTo(xx,yy+3.5*S);ctx.lineTo(xx-3.5*S,yy);ctx.closePath();ctx.stroke()}
+    ctx.fillStyle='#c98a2c';ctx.fillRect(cx,cy,cw,ch*.2);ctx.restore();
+    T('郵政存簿儲金簿',cx+cw*.5,cy+ch*.1,10.5,'#fff');
+    ctx.fillStyle='#f1eebd';ctx.fillRect(cx+cw*.22,cy+ch*.3,cw*.7,ch*.46);ctx.strokeStyle='#8a8a5a';ctx.lineWidth=1*S;ctx.strokeRect(cx+cw*.22,cy+ch*.3,cw*.7,ch*.46);
+    ctx.beginPath();[.42,.54,.66].forEach(k=>{ctx.moveTo(cx+cw*.22,cy+ch*k);ctx.lineTo(cx+cw*.92,cy+ch*k)});ctx.stroke();
+    T('郵局代號  700',cx+cw*.25,cy+ch*.36,6,'#333',700,'left');T('帳號',cx+cw*.25,cy+ch*.48,6,'#333',700,'left');T('戶　名',cx+cw*.25,cy+ch*.6,6,'#333',700,'left');T('郵　局',cx+cw*.25,cy+ch*.71,6,'#333',700,'left');
+    ctx.fillStyle='rgba(60,60,60,.35)';ctx.fillRect(cx+cw*.45,cy+ch*.46,cw*.4,4*S);ctx.fillRect(cx+cw*.45,cy+ch*.58,cw*.3,4*S);
+    T('電話：07',cx+cw*.6,cy+ch*.86,6,'#333',700);break}
+  case '發票':{
+    ctx.fillStyle='#fdfdfb';ctx.beginPath();ctx.moveTo(x,y);for(let i=0;i<=8;i++)ctx.lineTo(x+w*i/8,y+(i%2?3*S:0));ctx.lineTo(x+w,y+h);for(let i=8;i>=0;i--)ctx.lineTo(x+w*i/8,y+h-(i%2?3*S:0));ctx.closePath();ctx.fill();ctx.strokeStyle='#d8d8d0';ctx.lineWidth=1;ctx.stroke();
+    T('電子發票證明聯',x+w/2,y+11*S,7,'#222');T('115年11-12月',x+w/2,y+22*S,7,'#222',700);T('AB-12345678',x+w/2,y+33*S,8,'#222');
+    ctx.fillStyle='#222';for(let i=0;i<22;i++)if((i*7)%3)ctx.fillRect(x+6*S+i*2.4*S,y+42*S,1.4*S,10*S);
+    [[8,58],[36,58]].forEach(([qx,qy])=>{ctx.fillStyle='#222';ctx.fillRect(x+qx*S,y+qy*S,20*S,20*S);ctx.fillStyle='#fff';ctx.fillRect(x+(qx+3)*S,y+(qy+3)*S,14*S,14*S);ctx.fillStyle='#222';for(let k=0;k<9;k++)if(k%3!==1)ctx.fillRect(x+(qx+5+(k%3)*4)*S,y+(qy+5+((k/3)|0)*4)*S,3*S,3*S)});
+    T('總計 $150',x+w/2,y+h-12*S,8,'#222');break}
+  case '珍奶':{
+    ctx.fillStyle='#e9d2b0';ctx.beginPath();ctx.moveTo(x+6*S,y+18*S);ctx.lineTo(x+w-6*S,y+18*S);ctx.lineTo(x+w-12*S,y+h);ctx.lineTo(x+12*S,y+h);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#f6efe4';ctx.fillRect(x+6*S,y+18*S,w-12*S,10*S);
+    ctx.fillStyle='#2a1a12';for(let i=0;i<14;i++)ctx.beginPath(),ctx.arc(x+15*S+(i%5)*7*S,y+h-10*S-((i/5)|0)*7*S,3.2*S,0,7),ctx.fill();
+    ctx.fillStyle='#fff';rr(x+w*.2,y+h*.45,w*.6,h*.16,3*S);ctx.fill();T('珍珠奶茶',x+w/2,y+h*.53,7,'#8a5a2b');
+    ctx.fillStyle='#d7262e';ctx.save();ctx.translate(x+w*.62,y+10*S);ctx.rotate(.25);ctx.fillRect(-3*S,-14*S,6*S,34*S);ctx.restore();
+    ctx.strokeStyle='#c9b08a';ctx.lineWidth=2*S;ctx.strokeRect(x+6*S,y+18*S,w-12*S,10*S);break}
+  case '鑰匙':{
+    ctx.strokeStyle='#9aa0a8';ctx.lineWidth=4*S;ctx.beginPath();ctx.arc(x+22*S,y+22*S,15*S,0,7);ctx.stroke();
+    const key=(kx,ky,ang,c)=>{ctx.save();ctx.translate(kx,ky);ctx.rotate(ang);ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,9*S,0,7);ctx.fill();ctx.fillStyle='#22252c';ctx.beginPath();ctx.arc(-3*S,0,3*S,0,7);ctx.fill();ctx.fillStyle=c;ctx.fillRect(6*S,-3*S,40*S,6*S);[14,22,30,38].forEach((d,i)=>ctx.fillRect(d*S,3*S,4*S,(i%2?6:3)*S));ctx.restore()};
+    key(x+34*S,y+30*S,.15,'#d9b23a');key(x+30*S,y+40*S,.55,'#b8bec6');
+    ctx.fillStyle='#ff7aa8';rr(x+4*S,y+36*S,22*S,22*S,8*S);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+11*S,y+45*S,2.5*S,0,7);ctx.arc(x+19*S,y+45*S,2.5*S,0,7);ctx.fill();break}
+  case '眼鏡':{
+    ctx.strokeStyle='#7a2f3a';ctx.lineWidth=4*S;
+    [x+w*.27,x+w*.73].forEach(cx=>{ctx.fillStyle='rgba(190,230,255,.55)';rr(cx-w*.2,y+8*S,w*.4,h-16*S,10*S);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(cx-w*.12,y+13*S,w*.08,4*S)});
+    ctx.beginPath();ctx.moveTo(x+w*.47,y+18*S);ctx.quadraticCurveTo(x+w*.5,y+10*S,x+w*.53,y+18*S);ctx.stroke();
+    ctx.strokeStyle='#d9b23a';ctx.lineWidth=1.5*S;ctx.beginPath();ctx.moveTo(x+w*.07,y+h*.5);ctx.quadraticCurveTo(x+w*.5,y+h*1.25,x+w*.93,y+h*.5);ctx.stroke();break}
+  case '號碼牌':{
+    ctx.fillStyle='#fff';rr(x,y,w,h,5*S);ctx.fill();ctx.strokeStyle='#0b7a3e';ctx.lineWidth=2*S;ctx.stroke();
+    ctx.fillStyle='#0b7a3e';ctx.fillRect(x,y,w,13*S);T('胡鬧郵局',x+w/2,y+7*S,8,'#fff');
+    T('087',x+w/2,y+h*.58,24,'#d7262e');T('前面還有 23 人',x+w/2,y+h-8*S,6.5,'#555',700);break}
+  case '印章':{
+    ctx.fillStyle='#b8222c';rr(x+w*.5,y+h*.38,w*.46,h*.5,5*S);ctx.fill();ctx.fillStyle='#7a1018';rr(x+w*.53,y+h*.42,w*.4,h*.42,4*S);ctx.fill();
+    ctx.fillStyle='#e9e1cf';rr(x+w*.06,y+h*.06,w*.34,h*.78,8*S);ctx.fill();ctx.strokeStyle='#c9bd9f';ctx.lineWidth=1.5*S;ctx.stroke();
+    ctx.fillStyle='#d7262e';ctx.fillRect(x+w*.06,y+h*.78,w*.34,h*.12);
+    ctx.strokeStyle='#d7262e';ctx.lineWidth=2*S;ctx.strokeRect(x+w*.56,y+h*.08,w*.3,w*.3*.9);T('陳',x+w*.71,y+h*.08+w*.135,12,'#d7262e');break}
+  case '雨傘':{
+    ctx.fillStyle='#2c4f9e';ctx.beginPath();ctx.moveTo(x+18*S,y+h*.2);ctx.lineTo(x+w-30*S,y+h*.42);ctx.lineTo(x+w-30*S,y+h*.58);ctx.lineTo(x+18*S,y+h*.8);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#1c3570';ctx.lineWidth=1.5*S;[.35,.5,.65].forEach(k=>{ctx.beginPath();ctx.moveTo(x+20*S,y+h*k);ctx.lineTo(x+w-32*S,y+h*.5);ctx.stroke()});
+    ctx.fillStyle='#3a3f47';ctx.fillRect(x+w-32*S,y+h*.46,14*S,h*.08);ctx.fillStyle='#8a5a2b';ctx.beginPath();ctx.arc(x+10*S,y+h*.5,9*S,Math.PI*.5,Math.PI*1.5);ctx.lineTo(x+18*S,y+h*.5-9*S);ctx.lineTo(x+18*S,y+h*.5+9*S);ctx.fill();
+    ctx.fillStyle='#d7262e';ctx.fillRect(x+w*.45,y+h*.3,10*S,h*.4);break}
+  default:{ // 貓（睡著）
+    ctx.fillStyle='#f0a64b';ctx.beginPath();ctx.ellipse(x+w*.55,y+h*.62,w*.42,h*.36,0,0,7);ctx.fill();
+    ctx.fillStyle='#d9862e';[.45,.58,.71].forEach(k=>{ctx.fillRect(x+w*k,y+h*.32,5*S,h*.22)});
+    ctx.fillStyle='#f0a64b';ctx.beginPath();ctx.arc(x+w*.25,y+h*.45,h*.27,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+w*.1,y+h*.3);ctx.lineTo(x+w*.12,y+h*.06);ctx.lineTo(x+w*.24,y+h*.2);ctx.moveTo(x+w*.27,y+h*.19);ctx.lineTo(x+w*.38,y+h*.06);ctx.lineTo(x+w*.42,y+h*.31);ctx.fill();
+    ctx.strokeStyle='#8a4f12';ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(x+w*.95,y+h*.65);ctx.quadraticCurveTo(x+w*1.06,y+h*.95,x+w*.7,y+h*.97);ctx.stroke();
+    ctx.strokeStyle='#222';ctx.lineWidth=1.6*S;[.19,.31].forEach(k=>{ctx.beginPath();ctx.arc(x+w*k,y+h*.45,3*S,.2,Math.PI-.2);ctx.stroke()});
+    ctx.fillStyle='#ff9ab0';ctx.beginPath();ctx.arc(x+w*.25,y+h*.55,2*S,0,7);ctx.fill();
+    T('z',x+w*.42,y+h*.05,10,'#4a6fa5',900);T('z',x+w*.5,y-4*S,13,'#4a6fa5',900);
+  }}
+  ctx.restore();
   for(const m of it.ink)postmark(x+m.dx,laneY(m.lane)+it.fy,m.rot,m.a);
+}
+/* 會跳過輸送帶的貓 */
+function trySpawnCat(){
+  const dir=Math.random()<.5?-1:1,vx=dir*640*s,x0=dir<0?W+90*s:-90*s,reach=Math.abs(TX()-x0)/Math.abs(vx),v=speed();
+  for(const it of items){if(it.kind!=='letter'||it.done)continue;for(const g of it.targets){if(g.done)continue;const at=tx(it,g)-v*reach;if(Math.abs(at-TX())<45*s+v*.25)return false}}
+  catJ={x:x0,vx,dir,t0:t,base:belt()+52*s};SFX.meow();pop(dir<0?W-60*s:60*s,belt()-60*s,'喵！','#fff',22);return true;
+}
+function updCat(dt){if(!catJ)return;catJ.x+=catJ.vx*dt;const u=Math.abs(catJ.x-(catJ.dir<0?W+90*s:-90*s));catJ.y=catJ.base-Math.abs(Math.sin(u/(150*s)*Math.PI))*60*s;if(catJ.x<-160*s||catJ.x>W+160*s)catJ=null}
+function catHit(y){return catJ&&Math.abs(catJ.x-TX())<50*s&&Math.abs(catJ.y-y)<44*s}
+function drawCat(){
+  if(!catJ)return;const {x,y,dir}=catJ,k=Math.sin(t*30);
+  ctx.save();ctx.translate(x,y);ctx.scale(-dir,1);
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3*s;[-14,0,14].forEach(o=>{ctx.beginPath();ctx.moveTo(60*s,o*s);ctx.lineTo(90*s,o*s);ctx.stroke()});
+  ctx.fillStyle='#f0a64b';ctx.beginPath();ctx.ellipse(0,0,42*s,18*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#d9862e';[-12,0,12].forEach(o=>ctx.fillRect(o*s,-17*s,5*s,14*s));
+  ctx.strokeStyle='#f0a64b';ctx.lineWidth=7*s;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-26*s,8*s);ctx.lineTo(-44*s-k*6*s,22*s);ctx.moveTo(26*s,8*s);ctx.lineTo(46*s+k*6*s,20*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(38*s,-4*s);ctx.quadraticCurveTo(62*s,-30*s,52*s,-44*s);ctx.stroke();
+  ctx.fillStyle='#f0a64b';ctx.beginPath();ctx.arc(-44*s,-10*s,17*s,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-56*s,-20*s);ctx.lineTo(-58*s,-38*s);ctx.lineTo(-46*s,-26*s);ctx.moveTo(-40*s,-26*s);ctx.lineTo(-30*s,-38*s);ctx.lineTo(-30*s,-20*s);ctx.fill();
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-50*s,-12*s,2.5*s,0,7);ctx.arc(-40*s,-12*s,2.5*s,0,7);ctx.fill();
+  ctx.fillStyle='#ff9ab0';ctx.beginPath();ctx.arc(-46*s,-5*s,2*s,0,7);ctx.fill();
+  ctx.restore();
 }
 function drawUncle(){
   if(!ufo.on&&t>ufo.until+1)return;
@@ -1024,6 +1133,8 @@ function update(dt){
     if(key==='ink'){$('pad').hidden=false;ink=1;inkUI()}
     if(key==='uncle')uncleT=t+3;if(key==='drop')dropT=t+2;
   }
+  if(ph.catjump){if(!catT)catT=t+2;if(!catJ&&!hold&&t>=catT)catT=t+(trySpawnCat()?rnd(9,16):.5)}
+  updCat(dt);
   if(ph.uncle&&!ufo.on&&t>=uncleT){ufo.on=true;ufo.t0=t;ufo.until=t+3.6;ufo.target=Math.random()<.5?.65:1.25;ufo.say=ufo.target>1?pick(['啊…踢到了','歹勢歹勢！','開關怎麼在這']):pick(['我調慢一點啦','慢慢來比較快','欸這顆是什麼']);setTimeout(SFX.kick,250)}
   if(ufo.on&&t>=ufo.until){ufo.on=false;ufo.target=1;uncleT=t+rnd(9,15)}
   ufo.mul+=(ufo.target-ufo.mul)*Math.min(1,dt*4);
@@ -1057,7 +1168,7 @@ function frame(ts){
   ctx.save();ctx.lineJoin='round';if(shake>0)ctx.translate((Math.random()-.5)*14*s*shake/.35,(Math.random()-.5)*10*s*shake/.35);
   scene();drawPile();
   for(const it of items)it.kind==='junk'?drawJunk(it):drawMail(it);
-  drawGuide();drawStamper();drawHand();
+  drawGuide();drawCat();drawStamper();drawHand();
   for(const f of fx){f.y-=dt*50*s;f.a-=dt*1.1;ctx.globalAlpha=Math.max(0,f.a);ctx.font='900 '+f.size*s+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5*s;ctx.strokeStyle='rgba(20,30,40,.85)';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y)}
   ctx.globalAlpha=1;fx=fx.filter(f=>f.a>0);
   if(st==='play'){
