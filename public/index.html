@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>蓋戳快手｜胡鬧郵局的蓋郵戳挑戰</title>
-<meta name="description" content="信一封封滑過來，看準郵票「啪」一聲蓋下郵戳！上下兩排、雙郵票、便利包、阿伯亂踢開關，你能蓋出幾公斤的信？手機電腦都能玩。">
+<meta name="description" content="胡鬧郵局新人上工！信一封封從輸送帶滑過來，看準郵票「啪」一聲蓋下郵戳。信會倒著來、貼兩張四張郵票，還有便當、珍奶、存簿和亂跑的貓來搗亂。蓋越準分數越高，看你能蓋出幾公斤的信。手機、電腦都能玩。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="蓋戳快手｜胡鬧郵局的蓋郵戳挑戰">
-<meta property="og:description" content="看準郵票「啪」一聲蓋下去！你能蓋出幾公斤的信？">
+<meta property="og:description" content="胡鬧郵局新人上工！看準郵票「啪」一聲蓋下去，閃過便當、珍奶和亂跑的貓，你能蓋出幾公斤的信？">
 <meta property="og:image" content="og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,6 +38,12 @@ header h1 small{display:block;font-size:12px;font-weight:500;opacity:.8}
 #lives i{width:22px;height:15px;background:#fff;border-radius:2px;position:relative;display:block}
 #lives i::after{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;background:var(--r)}
 #lives i.off{opacity:.25}
+#lifeWrap{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+#lifebar{height:6px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+#lifebar i{display:block;height:100%;width:0;background:#ffd23f;transition:width .2s}
+#lifebar.full i{background:rgba(255,255,255,.45)}
+#lifebar.pop{animation:lbpop .5s}
+@keyframes lbpop{50%{transform:scaleY(2.2);box-shadow:0 0 8px #ffd23f}}
 #mus{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:900;min-height:36px}
 #mus:focus-visible{outline:2px solid #fff}
 #stage{flex:1;position:relative;touch-action:manipulation;cursor:pointer}
@@ -117,7 +123,7 @@ canvas{display:block;width:100%;height:100%}
   <div class="hud">
     <button id="pauseBtn" type="button" hidden>暫停</button>
     <button id="mus" type="button">音樂 開</button>
-    <div id="lives"><i></i><i></i><i></i></div>
+    <div id="lifeWrap" title="補命條：蓋得準就會累積，集滿補回一條命（最多 3 條）"><div id="lives"><i></i><i></i><i></i></div><div id="lifebar"><i id="lifefill"></i></div></div>
     <div>分數 <b id="sc">0</b></div>
   </div>
 </header>
@@ -126,7 +132,7 @@ canvas{display:block;width:100%;height:100%}
   <button id="pad" type="button" hidden>補墨<span class="bar"><i id="inkbar"></i></span></button>
   <div class="ov" id="start">
     <h2>蓋戳快手</h2>
-    <p>信到戳下，郵戳要壓到郵票。</p>
+    <p>胡鬧郵局新人上工！信一封封滑過來，<br>看準郵票「啪」一聲蓋下去，郵戳要壓到郵票才算數。</p>
     <div class="help">
       <div class="pc"><b>滑鼠</b>左鍵：蓋上排<br>右鍵：蓋下排（信放反時）</div>
       <div class="pc" id="pcKeys"></div>
@@ -139,7 +145,19 @@ canvas{display:block;width:100%;height:100%}
   <div class="ov panel" id="info" hidden>
     <div class="card">
       <h3>遊戲說明</h3>
-      <p>歡迎來到胡鬧郵局郵件處理股！信會在輸送帶上一封封滑過來，看準郵票經過虛線圈的那一刻，「啪」一聲蓋下郵戳。郵戳一定要壓到郵票才算數。手要快、眼要準，從實習窗口一路蓋成郵戳之神，當個真正的蓋戳快手。</p>
+      <h4 style="margin-top:4px">遊戲簡介</h4>
+      <p>今天是你在胡鬧郵局郵件處理股上班的第一天。股長把一顆紅握把的郵戳塞進你手裡，指著輸送帶只交代一句：「信來了就蓋，蓋準一點。」</p>
+      <p style="margin-top:8px">聽起來很簡單？信會正著來、倒著來；有的貼兩張、四張郵票，有的郵票貼歪，有的上下兩排都貼。客人的便當、珍奶、存簿也會莫名其妙被放上輸送帶，橘貓還會突然衝過去。印泥會乾，阿伯會踢到開關，信只會越來越快、越來越密。</p>
+      <p style="margin-top:8px">你的任務只有一個：<b>郵戳一定要壓到郵票</b>。蓋得越準分數越高，連擊越多倍率越大，從「實習窗口」一路蓋到「傳說中的蓋戳快手」。</p>
+      <h4>遊戲特色</h4>
+      <ul>
+        <li>一個動作就能玩：點一下、按一下，手機和電腦都順手</li>
+        <li>十幾種狀況輪番上陣，越後面越刺激，還能自訂按鍵</li>
+        <li>11 種不能蓋的雜物，每一種被蓋到都有專屬吐槽</li>
+        <li>像素風水果郵票、牛皮紙信封，郵戳上印的是今天的日期</li>
+        <li>結算時換算你蓋了幾公斤、排起來幾公尺的信，順便學點郵局小知識</li>
+        <li>22 階職級等你爬，從實習窗口一路衝到蓋戳宇宙霸主</li>
+      </ul>
       <h4>操作</h4>
       <ul>
         <li><b>上排</b>：滑鼠左鍵、<span id="helpUp"></span>、手機點畫面（出現虛線後點虛線上方）</li>
@@ -159,6 +177,7 @@ canvas{display:block;width:100%;height:100%}
         <li><b>扣命</b>（共 3 條）：郵票滑過去沒蓋到、蓋到雜物或退件。</li>
         <li><b>扣分</b>：蓋到信封或重複蓋，越蓋扣越多，但郵票還沒滑過去都能補蓋。</li>
         <li>前 20 秒是練習，不扣命。</li>
+        <li><b>補命</b>：命數底下有一條黃色補命條。少於 3 條命時，完美 +10、不錯 +4、歪了一點 +1，集滿 300 補回一條命，最多 3 條。</li>
       </ul>
       <h4>會遇到的狀況</h4>
       <ol>
@@ -193,6 +212,9 @@ canvas{display:block;width:100%;height:100%}
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/17</time>新增補命條：蓋得準可以補回命</li>
+        <li><time>12/17</time>職級增加到 22 階，最高「蓋戳宇宙霸主」</li>
+        <li><time>12/17</time>遊戲說明加入遊戲簡介與特色</li>
         <li><time>12/17</time>修正速度快時判定偏差、蓋錯信的問題</li>
         <li><time>12/17</time>新增上下都貼郵票的信、會跳過去的貓</li>
         <li><time>12/17</time>雜物變多、越後面信越密、職級增加到 15 階</li>
@@ -549,7 +571,7 @@ const JUNK=[
  {n:'貓',w:110,h:80,say:'喵！？'}
 ];
 const NAMES=['王小明','陳阿嬤','林課長','黃大哥','張小姐','李老師','吳先生','蔡同學','鄭老闆','許阿伯','高雄阿姨','郭店長'];
-const RANKS=[[0,'實習窗口'],[800,'見習郵務佐'],[2000,'郵務佐'],[3500,'郵務士'],[5500,'資深郵務士'],[8000,'蓋章小能手'],[11000,'窗口紅人'],[15000,'股長'],[20000,'課長'],[26000,'經理'],[33000,'副局長'],[42000,'局長'],[55000,'郵戳達人'],[70000,'郵戳之神'],[90000,'傳說中的蓋戳快手']];
+const RANKS=[[0,'實習窗口'],[800,'見習郵務佐'],[2000,'郵務佐'],[3500,'郵務士'],[5500,'資深郵務士'],[8000,'蓋章小能手'],[11000,'窗口紅人'],[15000,'股長'],[20000,'課長'],[26000,'經理'],[33000,'副局長'],[42000,'局長'],[55000,'郵戳達人'],[70000,'郵戳之神'],[90000,'傳說中的蓋戳快手'],[110000,'蓋戳大將軍'],[130000,'印泥煉金術師'],[155000,'蓋戳宗師'],[180000,'蓋戳帝王'],[210000,'郵戳仙人'],[250000,'胡鬧郵局永久榮譽局長'],[300000,'蓋戳宇宙霸主']];
 const PHASES=[
  [20,'go','上班囉！','開始計分'],
  [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 '+keyTxt('down',' ')],
@@ -570,7 +592,7 @@ const SPEC={both:[20,26,.3],h:[15,23,.3],big:[40,26,.6],two:[20,25,.3],four:[25,
 const CMP_W=[['顆雞蛋',55,'一顆約 55 克'],['顆芭樂',250,'一顆約 250 克'],['個排骨便當',450,'一個約 450 克'],['隻貓咪',4000,'一隻約 4 公斤'],['隻柴犬',10000,'一隻約 10 公斤'],['包米',25000,'一包 25 公斤裝']];
 const CMP_L=[['支原子筆',14,'一支約 14 公分'],['把長雨傘',90,'一把約 90 公分'],['個籃球框高',305,'籃框高 3.05 公尺'],['台公車',1200,'一台約 12 公尺'],['座高雄 85 大樓',37800,'約 378 公尺高']];
 const CMP_H=[['張撲克牌疊起來',.03,'一張約 0.3 毫米'],['罐鋁罐飲料',12,'一罐約 12 公分高'],['隻柴犬',40,'站著約 40 公分'],['個小學生',130,'約 130 公分高'],['個成年人',170,'約 170 公分高']];
-const TIP_GAME=[['two','兩張郵票的信，蓋在正中間可以一戳兩票。'],['four','四張郵票分成兩組，各蓋一下中間就好。'],['ink','印泥太淡只能拿「歪了一點」，看到補墨按鈕閃紅就快補。'],['flip','信放反了，郵票會跑到下排，用右鍵或下排的按鍵。'],['pack','便利包看起來比較高，照郵票的左右位置抓時機就好。'],['','蓋到信封只扣分，郵票還沒滑過去都能補蓋。'],['','連擊每 10 下，分數倍率加 1，別斷！'],['','前十幾封信對準時圈圈會亮，跟著亮光練節奏。']];
+const TIP_GAME=[['two','兩張郵票的信，蓋在正中間可以一戳兩票。'],['four','四張郵票分成兩組，各蓋一下中間就好。'],['ink','印泥太淡只能拿「歪了一點」，看到補墨按鈕閃紅就快補。'],['flip','信放反了，郵票會跑到下排，用右鍵或下排的按鍵。'],['pack','便利包看起來比較高，照郵票的左右位置抓時機就好。'],['','蓋到信封只扣分，郵票還沒滑過去都能補蓋。'],['','連擊每 10 下，分數倍率加 1，別斷！'],['','少於 3 條命時，蓋得準會累積補命條，集滿補回一條命。'],['','前十幾封信對準時圈圈會亮，跟著亮光練節奏。']];
 const TIP_POST=['紅色郵筒收限時和航空郵件，綠色郵筒收普通郵件。','郵戳上的日期可以證明交寄時間，所以很多申請會寫「以郵戳為憑」。','國內平信 20 公克以內郵資 8 元，限時 15 元，掛號 28 元。','郵遞區號現在是 3+3 共 6 碼，寫完整分信更快。','便利包要貼郵票才能寄；便利袋則是已付郵資的。','橫式信封的郵票要貼在右上角，分信的時候最好找。','記得寫寄件人地址，萬一送不到才退得回來。'];
 const TIP_WHY={'漏蓋':'看郵票，不是看信封：郵票碰到虛線圈那一刻蓋最準。','退件':'有紅色「退回」字樣的信已經蓋過了，忍住不蓋還有 +30。','蓋到了':'便當、手機、存簿、貓都沒有郵票，看到就忍住，放過去還加 30 分。'};
 const GRACE=20,L0=24,L1=76,REACH=38;
@@ -671,7 +693,16 @@ function tryDrop(){
 }
 
 function pop(x,y,txt,col,size=26){fx.push({x,y,txt,col,size,a:1})}
-function setLives(){[...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=lives))}
+function setLives(){[...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=lives));lifeUI()}
+// 補命條：完美 +10、不錯 +4、歪了一點 +1，滿 300 補一條命；3 條命時不累積
+const LIFE_NEED=300;let lifeP=0;
+function lifeUI(){const full=lives>=3;$('lifefill').style.width=(full?100:lifeP/LIFE_NEED*100)+'%';$('lifebar').classList.toggle('full',full)}
+function gainLife(p){
+  if(lives>=3||t<GRACE)return;
+  lifeP+=p;
+  if(lifeP>=LIFE_NEED){lifeP=0;lives++;pop(TX(),belt()-120*s,'補回一條命！','#7fe08a',28);SFX.combo(30);const b=$('lifebar');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+  setLives();
+}
 function hurt(why){
   if(t<GRACE){combo=0;pop(TX(),belt()-80*s,'再試一次','#fff',22);SFX.soft();return}
   lives--;combo=0;shake=.35;setLives();SFX.miss();if(lives<=0)over(why)
@@ -730,6 +761,7 @@ function strike(lane){
   if(ph.ink&&a<.3){grade=1;p=20;lab='太淡了…';col='#9fb3c8'}
   c.forEach(o=>o.g.done=true);stamped+=c.length;combo++;maxCombo=Math.max(maxCombo,combo);
   if(grade===3)perfects++;
+  gainLife((grade===3?10:grade===2?4:1)*c.length);
   let pts=p*c.length+(dbl&&grade>=2?100:0);
   if(dbl){pop(x,y-108*s,'一戳兩票！','#ffd23f',30);SFX.combo(20)}
   pop(x,y-72*s,lab,col);
@@ -751,7 +783,7 @@ function resume(){if(st!=='pause')return;$('pz').hidden=true;st='count';cd=3;cdL
 function start(){
   au();
   items=[];fx=[];marks=[];score=0;combo=0;maxCombo=0;lives=3;t=0;nextGap=0;perfects=0;stamped=0;slam=0;
-  pile=[];cd=0;bothN=0;catJ=null;catT=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
+  pile=[];cd=0;lifeP=0;bothN=0;catJ=null;catT=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
   Object.assign(ufo,{mul:1,target:1,on:false,until:-99});
   dbgRun=false;const dbg=location.hash.match(/^#t-(\d+)$/);if(dbg){dbgRun=true;t=+dbg[1];tutDone[0]=true;if(t>=26){tutDone[1]=true;firstOf[1]={}}}
   $('sc').textContent=0;setLives();inkUI();$('pad').hidden=true;$('start').hidden=true;$('end').hidden=true;
