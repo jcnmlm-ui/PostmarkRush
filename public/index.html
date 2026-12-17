@@ -193,6 +193,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/17</time>修正速度快時判定偏差、蓋錯信的問題</li>
         <li><time>12/17</time>新增上下都貼郵票的信、會跳過去的貓</li>
         <li><time>12/17</time>雜物變多、越後面信越密、職級增加到 15 階</li>
         <li><time>12/17</time>拿掉丟信；地址只留郵遞區號</li>
@@ -590,7 +591,7 @@ const today=new Date(),ROC=(today.getFullYear()-1911)+'.'+(today.getMonth()+1)+'
 
 /* ================= STATE ================= */
 let st='idle',items=[],fx=[],marks=[],score=0,combo=0,maxCombo=0,lives=3,t=0,nextGap=0,slam=0,slamY=0,shake=0,perfects=0,stamped=0,last=0,beltOff=0;
-let bothN=0,catJ=null,catT=0,dbgRun=false,pile=[],cd=0,cdLast=0,ph={},phIdx=0,banner=null,ink=1,hold=false,holdItem=null,holdLane=0,tutDone=[false,false],firstOf=[null,null],lastSpawn=null,nIdx=[0,0],dropT=0,uncleT=0;
+let lastUpd=0,bothN=0,catJ=null,catT=0,dbgRun=false,pile=[],cd=0,cdLast=0,ph={},phIdx=0,banner=null,ink=1,hold=false,holdItem=null,holdLane=0,tutDone=[false,false],firstOf=[null,null],lastSpawn=null,nIdx=[0,0],dropT=0,uncleT=0;
 const ufo={mul:1,target:1,on:false,until:-99,t0:0,say:''};
 const LW=()=>150*s,LH=()=>96*s,belt=()=>portrait?H*.46:H<420?H*.52:H*.56,TX=()=>portrait?Math.max(W*.3,110*s):W*.42;
 const splitY=()=>(laneY(0)+laneY(1))/2;
@@ -696,8 +697,12 @@ function envMiss(it,x,y,done){
 function strike(lane){
   if(st!=='play'||slam>.6)return;
   if(!ph.flip)lane=0;
-  const x=TX();
-  const it=items.find(i=>i.landed&&x>=i.x&&x<=i.x+i.w&&covers(i,laneY(lane)));
+  // 補償按鍵與上一格畫面之間的時間差：信在這段時間裡其實已經又往左走了一點
+  const lag=Math.min(.05,Math.max(0,(performance.now()-lastUpd)/1000)),x=TX()+speed()*lag;
+  // 先找「這一排、壓得到郵票」的信；找不到才看戳圈底下是什麼（信封、雜物或桌子）
+  let it=null,bd=1e9;
+  for(const o of items){if(o.kind!=='letter'||!o.landed||o.done)continue;for(const g of o.targets){if(g.done||g.lane!==lane)continue;const d=Math.abs(tx(o,g)-x);if(d<=REACH*s&&d<bd){bd=d;it=o}}}
+  if(!it)it=items.find(i=>i.landed&&x>=i.x&&x<=i.x+i.w&&covers(i,laneY(lane)));
   const y=laneY(lane)-(it?it.thick:0);
   slamY=y;
   if(ph.ink&&ink<=.02){slam=1;SFX.dry();combo=0;pop(x,y-72*s,'沒墨了！快補墨','#ffb3b3',22);return}
@@ -869,7 +874,7 @@ function bodyEnvelope(it){
   if(it.leftStamp){ctx.textAlign='right';ctx.fillText('寄件人：'+it.from,w-8*s,h-8*s)}else{ctx.textAlign='left';ctx.fillText('寄件人：'+it.from,8*s,15*s)}
   const zx=it.leftStamp?w*.36:10*s,zy=h*.38,zw=zipBoxes(zx,zy,it.addr[0],11);
   
-  ctx.font='900 '+15*s+'px '+FONT;ctx.textBaseline='alphabetic';ctx.fillText(it.to+' 收',it.style==='both'?(it.targets[1].rx<w*.3?w*.42:12*s):it.leftStamp?w*.36:(four?12*s:w*.2),it.style==='both'?h*.66:h*.84);
+  ctx.fillStyle=INK;ctx.font='900 '+15*s+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(it.to+' 收',it.style==='both'?(it.targets[1].rx<w*.3?w*.42:12*s):it.leftStamp?w*.36:(four?12*s:w*.2),it.style==='both'?h*.66:h*.84);
 }
 function bodyVertical(it){
   const {w,h}=it;
@@ -1161,7 +1166,7 @@ function update(dt){
 }
 function frame(ts){
   const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
-  if(st==='play')update(dt);
+  if(st==='play'){update(dt);lastUpd=performance.now()}
   if(st==='count'){const n=Math.ceil(cd);if(n<cdLast){cdLast=n;n>0&&SFX.tick()}cd-=dt;if(cd<=0){st='play';musicStart();SFX.good()}}
   if(slam>0)slam=Math.max(0,slam-dt*7);
   if(shake>0)shake=Math.max(0,shake-dt);
