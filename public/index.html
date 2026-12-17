@@ -177,7 +177,7 @@ canvas{display:block;width:100%;height:100%}
         <li><b>扣命</b>（共 3 條）：郵票滑過去沒蓋到、蓋到雜物或退件。</li>
         <li><b>扣分</b>：蓋到信封或重複蓋，越蓋扣越多，但郵票還沒滑過去都能補蓋。</li>
         <li>前 20 秒是練習，不扣命。</li>
-        <li><b>補命</b>：命數底下有一條黃色補命條。少於 3 條命時，完美 +10、不錯 +4、歪了一點 +1，集滿 300 補回一條命，最多 3 條。</li>
+        <li><b>補命</b>：命數底下有一條黃色補命條。少於 3 條命時，完美 +10、不錯 +4、歪了一點 +1，集滿 100 補回一條命，最多 3 條。120 秒後累積 ×1.5、180 秒後 ×2；連擊每 10 下再多 25%（最多 2 倍）。</li>
       </ul>
       <h4>會遇到的狀況</h4>
       <ol>
@@ -212,6 +212,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/17</time>補命條：後段與連擊時累積更快</li>
         <li><time>12/17</time>新增補命條：蓋得準可以補回命</li>
         <li><time>12/17</time>職級增加到 22 階，最高「蓋戳宇宙霸主」</li>
         <li><time>12/17</time>遊戲說明加入遊戲簡介與特色</li>
@@ -694,8 +695,8 @@ function tryDrop(){
 
 function pop(x,y,txt,col,size=26){fx.push({x,y,txt,col,size,a:1})}
 function setLives(){[...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=lives));lifeUI()}
-// 補命條：完美 +10、不錯 +4、歪了一點 +1，滿 300 補一條命；3 條命時不累積
-const LIFE_NEED=300;let lifeP=0;
+// 補命條：完美 +10、不錯 +4、歪了一點 +1，滿 100 補一條命；3 條命時不累積
+const LIFE_NEED=100;let lifeP=0;
 function lifeUI(){const full=lives>=3;$('lifefill').style.width=(full?100:lifeP/LIFE_NEED*100)+'%';$('lifebar').classList.toggle('full',full)}
 function gainLife(p){
   if(lives>=3||t<GRACE)return;
@@ -761,7 +762,8 @@ function strike(lane){
   if(ph.ink&&a<.3){grade=1;p=20;lab='太淡了…';col='#9fb3c8'}
   c.forEach(o=>o.g.done=true);stamped+=c.length;combo++;maxCombo=Math.max(maxCombo,combo);
   if(grade===3)perfects++;
-  gainLife((grade===3?10:grade===2?4:1)*c.length);
+  // 補命加成：120 秒後 ×1.5、180 秒後 ×2；連擊每 10 下再 +25%（最多 ×2）
+  gainLife((grade===3?10:grade===2?4:1)*c.length*(t>=180?2:t>=120?1.5:1)*(1+Math.min(1,Math.floor(combo/10)*.25)));
   let pts=p*c.length+(dbl&&grade>=2?100:0);
   if(dbl){pop(x,y-108*s,'一戳兩票！','#ffd23f',30);SFX.combo(20)}
   pop(x,y-72*s,lab,col);
@@ -1093,10 +1095,10 @@ function drawGuide(){
   for(const L of ph.flip?[0,1]:[0]){
     const ty=laneY(L),hs=hintFor(L);
     if(hs>0){ctx.fillStyle='rgba(255,210,63,'+(.35*hs)+')';ctx.beginPath();ctx.arc(tx0,ty,(24+8*hs)*s,0,7);ctx.fill()}
-    ctx.strokeStyle=hs>.75?'#ffd23f':(L?'rgba(127,200,255,.8)':'rgba(255,210,63,.75)');ctx.lineWidth=(2+hs*2)*s;ctx.setLineDash([6*s,6*s]);ctx.beginPath();ctx.arc(tx0,ty,24*s,0,7);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle=hs>.75?'#ff3b3b':'rgba(255,72,72,.9)';ctx.lineWidth=(2+hs*2)*s;ctx.setLineDash([6*s,6*s]);ctx.beginPath();ctx.arc(tx0,ty,24*s,0,7);ctx.stroke();ctx.setLineDash([]);
     if(ph.flip){const lab=(L?'下排 ':'上排 ')+(L?(touchMode?'點線下方':'右鍵 '+keyTxt('down','')):(touchMode?'點線上方':'左鍵 '+keyTxt('up','')));ctx.font='900 '+12*s+'px '+FONT;const lw=ctx.measureText(lab).width+16*s;ctx.fillStyle='rgba(20,24,30,.85)';rr(6*s,ty-11*s,lw,22*s,11*s);ctx.fill();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=L?'#7fc8ff':'#ffd23f';ctx.fillText(lab,14*s,ty)}
   }
-  ctx.fillStyle='rgba(255,210,63,.9)';ctx.beginPath();ctx.moveTo(tx0-9*s,belt()+124*s);ctx.lineTo(tx0+9*s,belt()+124*s);ctx.lineTo(tx0,belt()+112*s);ctx.fill();
+  ctx.fillStyle='rgba(255,72,72,.9)';ctx.beginPath();ctx.moveTo(tx0-9*s,belt()+124*s);ctx.lineTo(tx0+9*s,belt()+124*s);ctx.lineTo(tx0,belt()+112*s);ctx.fill();
   if(touchMode&&ph.flip&&st==='play'){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2*s;ctx.setLineDash([10*s,10*s]);ctx.beginPath();const sy=splitY();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();ctx.setLineDash([]);}
 }
 function drawStamper(){
