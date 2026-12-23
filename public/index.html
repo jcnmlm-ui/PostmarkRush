@@ -172,7 +172,7 @@ canvas{display:block;width:100%;height:100%}
         <li><b>下排</b>（信放反時）：滑鼠右鍵、<span id="helpDown"></span>、手機點虛線下方</li>
         <li><b>補墨</b>：<span id="helpInk"></span> 或下方的補墨按鈕；<b>暫停</b>：<span id="helpPause"></span> 或右上角按鈕</li>
         <li>電腦版可以在「按鍵設定」換成自己習慣的鍵。</li>
-        <li>第一次玩會先跑新手教學，之後也可以從開始畫面的「新手教學」重看。</li>
+        <li>第一次玩會先跑新手教學（17 步，每種狀況都會教一次），之後也可以從開始畫面的「新手教學」重看。</li>
       </ul>
       <h4>得分</h4>
       <ul>
@@ -185,7 +185,7 @@ canvas{display:block;width:100%;height:100%}
       <ul>
         <li><b>扣命</b>（共 3 條）：郵票滑過去沒蓋到、蓋到雜物或退件。</li>
         <li><b>扣分</b>：蓋到信封或重複蓋，越蓋扣越多，但郵票還沒滑過去都能補蓋。</li>
-        <li>前 20 秒是練習，不扣命。</li>
+        <li>前 10 秒是練習，不扣命。</li>
         <li><b>補命</b>：命數底下有一條黃色補命條。少於 3 條命時，完美 +10、不錯 +4、歪了一點 +1，集滿 100 補回一條命，最多 3 條。120 秒後累積 ×1.5、180 秒後 ×2；連擊每 10 下再多 25%（最多 2 倍）。</li>
       </ul>
       <h4>會遇到的狀況</h4>
@@ -223,6 +223,13 @@ canvas{display:block;width:100%;height:100%}
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/23</time>教學完成後可以選「開始上班」或「再練習一次」</li>
+        <li><time>12/23</time>教學新增扣命與補命練習</li>
+        <li><time>12/23</time>暫停畫面可以重看新手教學</li>
+        <li><time>12/23</time>新手教學擴充成 17 步，每種狀況都教一次</li>
+        <li><time>12/23</time>手機版分上下排的虛線會跟著箱子飄</li>
+        <li><time>12/23</time>不扣命的練習時間改為 10 秒</li>
+        <li><time>12/23</time>修正看過教學還會重跑的問題</li>
         <li><time>12/22</time>遇到箱子、便利包時，戳圈會飄到郵票的高度</li>
         <li><time>12/22</time>新增新手教學</li>
         <li><time>12/22</time>新增紙箱（很高、郵票多張）與便利箱（已付郵資不能蓋）</li>
@@ -252,10 +259,15 @@ canvas{display:block;width:100%;height:100%}
       <button type="button" class="close">關閉</button>
     </div>
   </div>
+  <div class="ov" id="tutEnd" hidden>
+    <h2>教學完成！</h2>
+    <p>每種狀況都練過一輪了。準備好就上班，想再熟一點也可以再練一次。</p>
+    <div class="row"><button id="tutGo" type="button">開始上班</button><button id="tutAgain" class="ghost" type="button">再練習一次</button></div>
+  </div>
   <div class="ov" id="pz" hidden>
     <h2>暫停中</h2>
     <p>喝口水，信不會跑掉。</p>
-    <div class="row"><button id="resume" type="button">繼續</button><button id="restart" class="ghost" type="button">重新開始</button><button id="keysBtn2" class="ghost pc" type="button">按鍵設定</button></div>
+    <div class="row"><button id="resume" type="button">繼續</button><button id="restart" class="ghost" type="button">重新開始</button><button id="pzTut" class="ghost" type="button">重看新手教學</button><button id="keysBtn2" class="ghost pc" type="button">按鍵設定</button></div>
   </div>
   <div class="ov" id="end" hidden>
     <div class="res">
@@ -275,6 +287,7 @@ canvas{display:block;width:100%;height:100%}
 
 <script>
 {
+const XMAS=false; /* 聖誕版把這裡改成 true */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
 const $=id=>document.getElementById(id);
 const FONT='"Noto Sans TC",system-ui,sans-serif';
@@ -338,6 +351,9 @@ const SFX={
 const CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
 const MEL=[72,0,76,0,79,0,76,0,77,0,76,0,72,0,0,0, 69,0,72,0,76,0,72,0,74,0,72,0,69,0,0,0, 65,0,69,0,72,0,77,0,76,0,74,0,72,0,69,0, 67,0,71,0,74,0,79,0,77,0,74,0,71,0,0,0];
 const MEL2=[76,0,79,76,84,0,79,0,81,0,79,77,76,0,72,0, 72,0,76,72,81,0,76,0,79,0,76,74,72,0,69,0, 69,72,77,0,81,0,77,0,79,77,76,0,74,0,72,0, 71,74,79,0,83,0,79,0,81,79,77,0,74,0,71,0];
+const JB=[];[[76,,,,76,,,,76],[76,,,,76,,,,76],[76,,,,79,,,,72,,,,,,74],[76],[77,,,,77,,,,77,,,,,,77],[77,,,,76,,,,76,,,,76,,76],[76,,,,74,,,,74,,,,76],[74,,,,,,,,79]].forEach(b=>{for(let k=0;k<16;k++)JB.push(b[k]||0)});
+const JBCH=[[60,64,67],[60,64,67],[60,64,67],[60,64,67],[53,57,60],[60,64,67],[55,59,62],[55,59,62]];
+const MA=XMAS?JB:MEL,MB=XMAS?JB:MEL2,CHS=XMAS?JBCH:CH;
 let mStep=0,mNext=0,mTimer=null;
 function marimba(m,t0,v){osc('sine',hz(m),t0,.35,v,musBus);osc('sine',hz(m)*4,t0,.05,v*.25,musBus)}
 function musicTick(){
@@ -345,10 +361,11 @@ function musicTick(){
   const bpm=(st==='play'?(104+Math.min(44,t*.45))*Math.sqrt(ufo.mul):96);
   const sp=60/bpm/4,lvl=st!=='play'?0:t<20?0:t<60?1:2;
   while(mNext<ac.currentTime+.15){
-    const i=mStep%64,bar=(i/16|0),c=CH[bar],k=i%16,loop=(mStep/64|0)%2;
+    const N=MA.length,i=mStep%N,bar=(i/16|0)%CHS.length,c=CHS[bar],k=i%16,loop=(mStep/N|0)%2;
     if(k%4===0)osc('triangle',hz(c[0]-24+(k===8?7:0)),mNext,.22,.32,musBus);
     if(k===4||k===12)c.forEach(n=>marimba(n,mNext,.05));
-    const mel=(loop&&lvl>=2?MEL2:MEL)[i];if(mel)marimba(mel,mNext,.11);
+    const mel=(loop&&lvl>=2?MB:MA)[i];if(mel)marimba(mel,mNext,.11);
+    if(XMAS&&k%2===0){noise(mNext,.06,k%4===0?.07:.04,'highpass',8500,musBus);if(k%8===0)osc('sine',2637,mNext,.12,.02,musBus)}
     if(lvl>=1){if(k%2===0||lvl>=2)noise(mNext,.03,k%4===2?.09:.05,'highpass',7000,musBus);if(k===0||k===8)osc('sine',140,mNext,.12,.35,musBus,50);if(k===4||k===12)noise(mNext,.08,.12,'bandpass',1800,musBus)}
     mNext+=sp;mStep++;
   }
@@ -586,10 +603,11 @@ const JUNK=[
  {n:'雨傘',w:164,h:42,say:'誰的傘放在這？'},
  {n:'貓',w:110,h:80,say:'喵！？'}
 ];
+if(XMAS)JUNK.push({n:'禮物',w:96,h:84,say:'這是給孫子的聖誕禮物！'},{n:'薑餅人',w:72,h:94,say:'薑餅人：我不是郵件啦！'},{n:'聖誕襪',w:70,h:100,say:'聖誕老人的襪子不能蓋！'});
 const NAMES=['王小明','陳阿嬤','林課長','黃大哥','張小姐','李老師','吳先生','蔡同學','鄭老闆','許阿伯','高雄阿姨','郭店長'];
 const RANKS=[[0,'實習窗口'],[800,'見習郵務佐'],[2000,'郵務佐'],[3500,'郵務士'],[5500,'資深郵務士'],[8000,'蓋章小能手'],[11000,'窗口紅人'],[15000,'股長'],[20000,'課長'],[26000,'經理'],[33000,'副局長'],[42000,'局長'],[55000,'郵戳達人'],[70000,'郵戳之神'],[90000,'傳說中的蓋戳快手'],[110000,'蓋戳大將軍'],[130000,'印泥煉金術師'],[155000,'蓋戳宗師'],[180000,'蓋戳帝王'],[210000,'郵戳仙人'],[250000,'胡鬧郵局永久榮譽局長'],[300000,'蓋戳宇宙霸主']];
 const PHASES=[
- [20,'go','上班囉！','開始計分'],
+ [10,'go',XMAS?'聖誕加班開始！':'上班囉！','開始扣命囉'],
  [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 '+keyTxt('down',' ')],
  [34,'junk','櫃台很亂…','別蓋到奇怪的東西'],
  [42,'two','雙郵票！','蓋在中間可以一戳兩票'],
@@ -613,7 +631,7 @@ const CMP_H=[['張撲克牌疊起來',.03,'一張約 0.3 毫米'],['罐鋁罐飲
 const TIP_GAME=[['two','兩張郵票的信，蓋在正中間可以一戳兩票。'],['four','四張郵票分成兩組，各蓋一下中間就好。'],['ink','印泥太淡只能拿「歪了一點」，看到補墨按鈕閃紅就快補。'],['flip','信放反了，郵票會跑到下排，用右鍵或下排的按鍵。'],['pack','便利包看起來比較高，照郵票的左右位置抓時機就好。'],['','蓋到信封只扣分，郵票還沒滑過去都能補蓋。'],['','連擊每 10 下，分數倍率加 1，別斷！'],['','少於 3 條命時，蓋得準會累積補命條，集滿補回一條命。'],['','前十幾封信對準時圈圈會亮，跟著亮光練節奏。']];
 const TIP_POST=['紅色郵筒收限時和航空郵件，綠色郵筒收普通郵件。','郵戳上的日期可以證明交寄時間，所以很多申請會寫「以郵戳為憑」。','國內平信 20 公克以內郵資 8 元，限時 15 元，掛號 28 元。','郵遞區號現在是 3+3 共 6 碼，寫完整分信更快。','便利包要貼郵票才能寄；便利袋則是已付郵資的。','橫式信封的郵票要貼在右上角，分信的時候最好找。','記得寫寄件人地址，萬一送不到才退得回來。'];
 const TIP_WHY={'漏蓋':'看郵票，不是看信封：郵票碰到虛線圈那一刻蓋最準。','退件':'有紅色「退回」字樣的信已經蓋過了，忍住不蓋還有 +30。','蓋到了':'便當、手機、存簿、貓都沒有郵票，看到就忍住，放過去還加 30 分。'};
-const GRACE=20,L0=24,L1=76,REACH=38;
+const GRACE=10,L0=24,L1=76,REACH=38;
 const ACTIONS=[['up','蓋上排'],['down','蓋下排（信放反時）'],['ink','補墨'],['pause','暫停／繼續']];
 const KEY_DEF={up:['ArrowUp','ArrowLeft'],down:['ArrowDown','ArrowRight'],ink:['KeyR','KeyF'],pause:['KeyP','Escape']};
 let KEYS=JSON.parse(JSON.stringify(KEY_DEF));
@@ -624,21 +642,20 @@ const keyName=c=>!c?'—':KN[c]||(c.startsWith('Key')?c.slice(3):c.startsWith('D
 const keysOf=a=>KEYS[a].filter(Boolean);
 const keyTxt=(a,sep=' 或 ')=>keysOf(a).map(keyName).join(sep)||'（未設定）';
 const actionOf=code=>{for(const [a] of ACTIONS)if(KEYS[a].includes(code))return a;return null};
-let touchMode=false;
-try{tutSeen=localStorage.getItem('stampTut')==='1'}catch(e){}try{touchMode=matchMedia('(pointer:coarse)').matches}catch(e){}
+let touchMode=false;try{touchMode=matchMedia('(pointer:coarse)').matches}catch(e){}
 let best=0;try{best=+localStorage.getItem('stampBest')||0}catch(e){}
 $('best0').textContent=best?'最佳紀錄 '+best:'';
 const today=new Date(),ROC=(today.getFullYear()-1911)+'.'+(today.getMonth()+1)+'.'+today.getDate();
 
 /* ================= STATE ================= */
 let st='idle',items=[],fx=[],marks=[],score=0,combo=0,maxCombo=0,lives=3,t=0,nextGap=0,slam=0,slamY=0,shake=0,perfects=0,stamped=0,last=0,beltOff=0;
-let tutor=null,tutSeen=false,lastUpd=0,bothN=0,catJ=null,catT=0,dbgRun=false,pile=[],cd=0,cdLast=0,ph={},phIdx=0,banner=null,ink=1,hold=false,holdItem=null,holdLane=0,tutDone=[false,false],firstOf=[null,null],lastSpawn=null,nIdx=[0,0],dropT=0,uncleT=0;
+let tutor=null,tutSeen=(()=>{try{return localStorage.getItem('stampTut')==='1'}catch(e){return false}})(),lastUpd=0,bothN=0,catJ=null,catT=0,dbgRun=false,pile=[],cd=0,cdLast=0,ph={},phIdx=0,banner=null,ink=1,hold=false,holdItem=null,holdLane=0,tutDone=[false,false],firstOf=[null,null],lastSpawn=null,nIdx=[0,0],dropT=0,uncleT=0;
 const ufo={mul:1,target:1,on:false,until:-99,t0:0,say:''};
 const LW=()=>150*s,LH=()=>96*s,belt=()=>portrait?H*.46:H<420?H*.52:H*.56,TX=()=>portrait?Math.max(W*.3,110*s):W*.42;
-const splitY=()=>(laneY(0)+laneY(1))/2;
+const splitY=()=>(laneY(0)+laneY(1))/2-(typeof guideOff==='number'?guideOff:0);
 const laneY=l=>belt()+(l?L1:L0)*s;
 function baseSpeed(){return Math.min(520,170+t*2+Math.floor(combo/10)*10)*s}
-function speed(){return hold?0:Math.min(baseSpeed()*ufo.mul,560*s)}
+function speed(){if(hold)return 0;if(tutor)return 150*s*ufo.mul;return Math.min(baseSpeed()*ufo.mul,560*s)}
 const tx=(it,g)=>it.flip?it.x+it.w-g.rx:it.x+g.rx;
 function itemTop(it){if(it.kind==='junk')return belt()+(100*s-it.h)/2;return it.flip?belt()+(L1+24)*s-it.h:belt()}
 function covers(it,y){const top=itemTop(it)+it.fy,d=it.thick||0;return y>=top-d-4*s&&y<=top+it.h+4*s}
@@ -676,6 +693,7 @@ function makeMail(forceFlip,forceStyle){
   if(style==='both'){const rx2=pick([26*s,w*.42]);it.targets.push({rx:rx2,ry:L1*s,rot:rnd(-.08,.08),st:pick(STAMPS),lane:flip?0:1,done:false})}
   if(it.from===it.to)it.from=pick(NAMES.filter(n=>n!==it.to));
   it.leftStamp=rxs.length===1&&rxs[0]<w*.4;
+  if(XMAS&&(style==='h'||style==='big')&&Math.random()<.35)it.card=pick(['#c8323a','#2f7d4a']);
   it.hidx=style==='both'?(bothN++<3?0:20):nIdx[flip?1:0]++;
   return it;
 }
@@ -722,17 +740,17 @@ function setLives(){[...$('lives').children].forEach((e,i)=>e.classList.toggle('
 const LIFE_NEED=100;let lifeP=0;
 function lifeUI(){const full=lives>=3;$('lifefill').style.width=(full?100:lifeP/LIFE_NEED*100)+'%';$('lifebar').classList.toggle('full',full)}
 function gainLife(p){
-  if(lives>=3||t<GRACE)return;
+  if(lives>=3||(t<GRACE&&!tutor))return;
   lifeP+=p;
   if(lifeP>=LIFE_NEED){lifeP=0;lives++;pop(TX(),belt()-120*s,'補回一條命！','#7fe08a',28);SFX.combo(30);const b=$('lifebar');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
   setLives();
 }
 function hurt(why){
-  if(t<GRACE){combo=0;pop(TX(),belt()-80*s,'再試一次','#fff',22);SFX.soft();return}
+  if(t<GRACE||tutor){combo=0;pop(TX(),belt()-80*s,'再試一次','#fff',22);SFX.soft();return}
   lives--;combo=0;shake=.35;setLives();SFX.miss();if(lives<=0)over(why)
 }
 function inkUI(){$('inkbar').style.width=(ink*100)+'%';$('pad').classList.toggle('low',ink<.3)}
-function refill(){if(st!=='play'||!ph.ink)return;if(ink>.97)return;ink=1;inkUI();SFX.refill();pop(W*.66,H-110,'補滿！','#7fb7e6',20)}
+function refill(){if(st!=='play'||!ph.ink)return;if(ink>.97)return;ink=1;if(tutor)tutor.refilled=true;inkUI();SFX.refill();pop(W*.66,H-110,'補滿！','#7fb7e6',20)}
 function addScore(p){score+=p*(1+Math.floor(combo/10));$('sc').textContent=score}
 
 const ENV_LINES=[
@@ -761,7 +779,7 @@ function strike(lane){
   const y=laneY(lane)-(it?it.thick:0);
   slamY=y;
   if(ph.ink&&ink<=.02){slam=1;SFX.dry();combo=0;pop(x,y-72*s,'沒墨了！快補墨','#ffb3b3',22);return}
-  if(catHit(y)&&!(ph.ink&&ink<=.02)){slam=1;SFX.stamp();SFX.meow();shake=.3;pop(TX(),y-72*s,'蓋到貓了！喵嗚！','#ffd23f',24);catJ.vx*=1.8;hurt('你蓋到跳過去的貓…');return}
+  if(catHit(y)&&!(ph.ink&&ink<=.02)){if(tutor)tutor.fail=true;slam=1;SFX.stamp();SFX.meow();shake=.3;pop(TX(),y-72*s,'蓋到貓了！喵嗚！','#ffd23f',24);catJ.vx*=1.8;hurt('你蓋到跳過去的貓…');return}
   if(hold&&it===holdItem&&!it.targets.some(g=>!g.done&&g.lane===lane&&Math.abs(tx(it,g)-x)<=REACH*s)){slam=1;SFX.dry();pop(x,y-72*s,'是另一排喔','#fff',22);return}
   slam=1;SFX.stamp();
   const a=ph.ink?Math.max(.12,ink):1,rot=(Math.random()-.5)*.6;
@@ -786,7 +804,7 @@ function strike(lane){
   c.forEach(o=>o.g.done=true);stamped+=c.length;combo++;maxCombo=Math.max(maxCombo,combo);
   if(grade===3)perfects++;
   // 補命加成：120 秒後 ×1.5、180 秒後 ×2；連擊每 10 下再 +25%（最多 ×2）
-  gainLife((grade===3?10:grade===2?4:1)*c.length*(t>=180?2:t>=120?1.5:1)*(1+Math.min(1,Math.floor(combo/10)*.25)));
+  gainLife((grade===3?10:grade===2?4:1)*c.length*(tutor?1:(t>=180?2:t>=120?1.5:1)*(1+Math.min(1,Math.floor(combo/10)*.25))));
   let pts=p*c.length+(dbl&&grade>=2?100:0);
   if(dbl){pop(x,y-108*s,'一戳兩票！','#ffd23f',30);SFX.combo(20)}
   pop(x,y-72*s,lab,col);
@@ -807,37 +825,72 @@ function pause(){if(st!=='play')return;st='pause';musicStop();$('pz').hidden=fal
 function resume(){if(st!=='pause')return;$('pz').hidden=true;st='count';cd=3;cdLast=4;stage.focus&&stage.focus()}
 function mkJunk(n){const j=JUNK.find(x=>x.n===n)||JUNK[0];return {kind:'junk',j,say:j.say,x:W+20*s,w:j.w*s,h:j.h*s,fy:0,vy:0,landed:true,done:false,ink:[],thick:0}}
 const upTxt=()=>touchMode?'點一下畫面':'點滑鼠左鍵或按 '+keyName(keysOf('up')[0]),downTxt=()=>touchMode?'點虛線下方':'按滑鼠右鍵或 '+keyName(keysOf('down')[0]);
+const inkTxt=()=>touchMode?'點下方的補墨按鈕':'按 '+keyName(keysOf('ink')[0])+' 或下方的補墨按鈕';
+function crookify(it){const g=it.targets[0];g.rx=26*s;g.rot=.38;g.ry=L0*s+3*s;it.leftStamp=true;return it}
+function mkRet(){const it=makeMail(false,'h');it.kind='ret';it.say='這封蓋過了！';it.ink=it.targets.map(g=>({dx:g.rx,lane:g.lane,rot:-.2,a:.9}));return it}
 const TUT=[
- {txt:()=>'信會從右邊滑過來。郵票進到紅色虛線圈時，'+upTxt()+'，把郵戳蓋下去！',hold:true,make:()=>makeMail(false,'h')},
- {txt:()=>'這次不會停下來，自己抓時機。蓋得越準分數越高！',make:()=>makeMail(false,'h')},
- {txt:()=>'兩張郵票：蓋在兩張中間，一戳就能蓋到兩張！',make:()=>makeMail(false,'two')},
- {txt:()=>'這不是信！便當、手機這些雜物不能蓋，讓它滑過去。',make:()=>mkJunk('便當')},
- {txt:()=>'信放反了，郵票跑到下排：'+downTxt()+'！',hold:true,flip:true,make:()=>makeMail(true,'h')},
- {txt:()=>'郵票滑過去沒蓋到，或蓋到雜物，會扣一條命（共 3 條）。紙箱、便利箱、貓咪……上班後會陸續出現，加油！',end:true}
+ {txt:()=>'信會從右邊滑過來。郵票進到紅色虛線圈時，'+upTxt()+'，把郵戳蓋下去！',hold:true,make:()=>[makeMail(false,'h')]},
+ {txt:()=>'這次不會停下來，自己抓時機。蓋得越準分數越高！',make:()=>[makeMail(false,'h')]},
+ {txt:()=>'兩張郵票：蓋在兩張中間，一戳就能蓋到兩張！',make:()=>[makeMail(false,'two')]},
+ {txt:()=>'櫃台雜物不能蓋！手機、珍奶、睡著的貓……全部讓它們滑過去。',make:()=>[mkJunk('手機'),mkJunk('珍奶'),mkJunk('貓')]},
+ {txt:()=>'信放反了，郵票跑到下排：'+downTxt()+'！',hold:true,flip:true,make:()=>[makeMail(true,'h')]},
+ {txt:()=>'直式信封：郵票一樣貼在右上角，看準再蓋。',make:()=>[makeMail(false,'v')]},
+ {txt:()=>'郵票貼歪了！別只記位置，盯著郵票本身。',make:()=>[crookify(makeMail(false,'h'))]},
+ {txt:()=>'貓咪會突然衝過輸送帶！牠經過紅圈時千萬別蓋，等牠跑過去。',cat:true,make:()=>[]},
+ {txt:()=>'便利包鼓鼓的比較高，紅圈會跟著飄上去，照樣蓋得到！',make:()=>[makeMail(false,'pack')]},
+ {txt:()=>'紙箱很高、郵票好幾張。看起來蓋不到，其實照樣蓋得到！',make:()=>[makeMail(false,'box')]},
+ {txt:()=>'退件已經蓋過郵戳、寫著「退回」，不要再蓋！',make:()=>[mkRet()]},
+ {txt:()=>'便利箱已付郵資，右上角印的「郵資已付」不是郵票，別蓋！',make:()=>[makePre()]},
+ {txt:()=>'四張郵票分兩組，各蓋一下兩張的中間就搞定！',make:()=>[makeMail(false,'four')]},
+ {txt:()=>'印泥快乾了！先補墨（'+inkTxt()+'），再蓋這封信。',ink:true,make:()=>[makeMail(false,'h')]},
+ {txt:()=>'阿伯踢到開關，輸送帶變快了！穩住，照樣抓時機。',uncle:true,make:()=>[makeMail(false,'h'),makeMail(false,'h')]},
+ {txt:()=>'上下都有郵票：上排、下排都要蓋！',make:()=>[makeMail(false,'both')]},
+ {txt:()=>'被扣了一條命！郵票沒蓋到、蓋到雜物或不能蓋的東西都會扣命（共 3 條）。命數下面的黃條是補命條：現在連續蓋出 3 個完美，把命補回來！',life:true,make:()=>[makeMail(false,'h'),makeMail(false,'h'),makeMail(false,'h')]},
+ {txt:()=>'命補回來了！正式上班時補命條要集比較久，蓋得越準、連擊越長、越後面累積越快。教學完成！',end:true}
 ];
+function tutBegin(){
+  const T=tutor,step=TUT[T.i];T.fail=false;T.refilled=false;T.catGone=false;T.items=[];
+  if(step.end){T.wait=5;T.next='done';return}
+  if(step.flip)ph.flip=true;
+  if(step.life){lives=2;lifeP=70;setLives();shake=.35;SFX.miss();pop(TX(),belt()-150*s,'扣一條命！','#ff6b6b',30)}
+  if(step.ink){ph.ink=true;$('pad').hidden=false;ink=0;inkUI()}
+  if(step.uncle){Object.assign(ufo,{on:true,t0:t,until:t+999,target:1.6,say:'啊…踢到了'});setTimeout(SFX.kick,200)}
+  if(step.cat){catJ={x:W+90*s,vx:-640*s,dir:-1,t0:t,base:belt()+52*s};SFX.meow();pop(W-60*s,belt()-60*s,'喵！','#fff',22)}
+  let gx=W+20*s;
+  for(const it of step.make()){it.x=gx;it.hidx=0;gx+=it.w+130*s;items.push(it);T.items.push(it)}
+}
 function tutUpdate(dt){
-  const T=tutor;
-  if(T.wait>0){T.wait-=dt;if(T.wait<=0){if(T.next==='done'){finishTut();return}T.i=T.next;T.item=null;T.ok=false}}
+  const T=tutor;t+=dt;
+  if(T.wait>0){T.wait-=dt;if(T.wait<=0){if(T.next==='done'){finishTut();return}
+    const prev=TUT[T.i];if(prev&&prev.uncle&&T.next!==T.i){ufo.on=false;ufo.target=1;ufo.until=t}
+    T.i=T.next;T.started=false}}
   const step=TUT[T.i];
-  if(!T.item&&T.wait<=0){
-    if(step.end){T.wait=4.5;T.next='done';T.item={done:true}}
-    else{if(step.flip)ph.flip=true;const it=step.make();it.x=W+20*s;it.hidx=0;items.push(it);T.item=it}
-  }
-  const it=T.item;
-  if(it&&step.hold&&it.kind==='letter'&&!it.done&&!hold){const g=it.targets[0];if(tx(it,g)<=TX()){it.x+=TX()-tx(it,g);hold=true;holdItem=it;holdLane=g.lane;tutDone=[false,false];SFX.tick()}}
-  const v=hold?0:150*s;beltOff+=v*dt;
+  if(!T.started&&T.wait<=0){T.started=true;tutBegin()}
+  const first=T.items.find(o=>o.kind==='letter'&&!o.done);
+  if(step.hold&&first&&!hold){const g=first.targets[0];if(tx(first,g)<=TX()){first.x+=TX()-tx(first,g);hold=true;holdItem=first;holdLane=g.lane;SFX.tick()}}
+  ufo.mul+=(ufo.target-ufo.mul)*Math.min(1,dt*4);
+  const v=speed();beltOff+=v*dt;
   for(const o of items)o.x-=v*dt;
   for(const m of marks)m.x-=v*dt;
-  if(it&&it.kind&&T.wait<=0){
-    let ok=false,bad=false;
-    if(it.kind==='letter'){if(it.targets.every(g=>g.done))ok=true;else if(it.targets.some(g=>!g.done&&tx(it,g)<TX()-REACH*s))bad=true}
-    else{if(it.ink.length)bad=true;else if(it.x+it.w<TX()-30*s)ok=true}
-    if(ok){it.done=true;pop(TX(),belt()-110*s,pick(['很好！','漂亮！','就是這樣！']),'#7fe08a',28);SFX.good();T.wait=1.1;T.next=T.i+1}
-    if(bad){it.done=true;pop(TX(),belt()-110*s,'再試一次！','#ffd23f',28);SFX.soft();T.wait=1;T.next=T.i}
+  updCat(dt);
+  if(T.started&&T.wait<=0&&!step.end){
+    let fail=T.fail,allOk=true;
+    for(const it of T.items){
+      if(it.kind==='letter'){if(it.targets.every(g=>g.done))continue;allOk=false;if(it.targets.some(g=>!g.done&&tx(it,g)<TX()-REACH*s))fail=true}
+      else{if(it.ink.length&&it.kind!=='ret'||(it.kind==='ret'&&it.ink.length>it.targets.length))fail=true;else if(it.x+it.w>=TX()-30*s)allOk=false}
+    }
+    if(step.cat&&catJ)allOk=false;
+    if(step.ink&&!T.refilled)allOk=allOk&&false;
+    if(step.life&&allOk&&lives<3){fail=true;allOk=false}
+    if(fail){T.items.forEach(o=>o.done=true);items=items.filter(o=>!T.items.includes(o));T.items=[];catJ=null;pop(TX(),belt()-110*s,step.life?'要 3 個完美才補得回來，再一次！':'再試一次！','#ffd23f',step.life?22:28);SFX.soft();T.wait=1;T.next=T.i}
+    else if(allOk){pop(TX(),belt()-110*s,pick(['很好！','漂亮！','就是這樣！','學會了！']),'#7fe08a',28);SFX.good();T.wait=1.1;T.next=T.i+1}
   }
   items=items.filter(o=>o.x+o.w>-40*s);marks=marks.filter(m=>m.x>-60*s);
 }
-function finishTut(){tutSeen=true;try{localStorage.setItem('stampTut','1')}catch(e){}start({})}
+function finishTut(skip){tutSeen=true;try{localStorage.setItem('stampTut','1')}catch(e){}
+  if(skip){start({});return}
+  st='tutend';tutor=null;items=[];catJ=null;hold=false;musicStop();SFX.fanfare();
+  $('pauseBtn').hidden=true;$('tutSkip').hidden=true;$('pad').hidden=true;$('tutEnd').hidden=false;$('tutGo').focus();}
 function drawTutor(){
   if(!tutor)return;const step=TUT[tutor.i];if(!step)return;
   const txt=step.txt(),bw=Math.min(W-24,620*s),bx=(W-bw)/2,by=10*s,fs=Math.max(14,17*s);
@@ -853,11 +906,11 @@ function start(opts){
   const tut=!!(opts&&opts.tutorial);
   au();
   items=[];fx=[];marks=[];score=0;combo=0;maxCombo=0;lives=3;t=0;nextGap=0;perfects=0;stamped=0;slam=0;
-  pile=[];cd=0;lifeP=0;bothN=0;catJ=null;catT=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
+  $('tutEnd').hidden=true;pile=[];cd=0;lifeP=0;bothN=0;catJ=null;catT=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
   Object.assign(ufo,{mul:1,target:1,on:false,until:-99});
   dbgRun=false;const dbg=location.hash.match(/^#t-(\d+)$/);if(dbg){dbgRun=true;t=+dbg[1];tutDone[0]=true;if(t>=26){tutDone[1]=true;firstOf[1]={}}}
   $('sc').textContent=0;setLives();inkUI();$('pad').hidden=true;$('start').hidden=true;$('end').hidden=true;
-  tutor=tut?{i:0,item:null,wait:0,next:0}:null;$('tutSkip').hidden=!tut;
+  tutor=tut?{i:0,items:[],wait:0,next:0,started:false}:null;$('tutSkip').hidden=!tut;
   if(tut){tutDone=[true,true];firstOf=[{},{}]}
   st='play';$('pauseBtn').hidden=false;if(!tut)spawn();musicStart();SFX.fanfare();
 }
@@ -933,6 +986,7 @@ function refreshKeyText(){
 document.addEventListener('pointerdown',e=>{if(capKey&&!e.target.closest('.kbtn')){capKey=null;renderKeys('')}},true);
 $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();st==='pause'?resume():pause()});
 $('pauseBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+$('pzTut').addEventListener('click',e=>{e.stopPropagation();start({tutorial:true})});
 $('resume').addEventListener('click',resume);$('restart').addEventListener('click',()=>start({}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')pause()});
 for(const [b,p] of [['infoBtn','info'],['logBtn','log']]){$(b).addEventListener('click',e=>{e.stopPropagation();$(p).hidden=false;$(p).scrollTop=0;$(p).querySelector('.close').focus({preventScroll:true})})}
@@ -948,7 +1002,8 @@ renderKeys('');
 $('rankList').textContent=RANKS.map(([n,m],i)=>m+(i?'（'+n.toLocaleString()+'）':'')).join(' → ');
 $('go').addEventListener('click',()=>start(tutSeen?{}:{tutorial:true}));$('again').addEventListener('click',()=>start({}));
 $('tutBtn').addEventListener('click',e=>{e.stopPropagation();start({tutorial:true})});
-$('tutSkip').addEventListener('pointerdown',e=>e.stopPropagation());$('tutSkip').addEventListener('click',e=>{e.stopPropagation();finishTut()});
+$('tutSkip').addEventListener('pointerdown',e=>e.stopPropagation());$('tutSkip').addEventListener('click',e=>{e.stopPropagation();finishTut(true)});
+$('tutGo').addEventListener('click',e=>{e.stopPropagation();start({})});$('tutAgain').addEventListener('click',e=>{e.stopPropagation();start({tutorial:true})});
 
 /* ================= DRAW ================= */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
@@ -974,8 +1029,11 @@ function kraft(w,h,big){ctx.fillStyle=big?'#ead39f':KRAFT;rr(0,0,w,h,3*s);ctx.fi
 function zipBoxes(x,y,z,sz=12){const b=sz*s;ctx.font='900 '+(sz*.78)*s+'px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
   String(z).split('').forEach((d,i)=>{const bx=x+i*(b+2*s);ctx.fillStyle='#fffaf0';ctx.fillRect(bx,y,b,b*1.15);ctx.strokeStyle='#d6453d';ctx.lineWidth=1.3*s;ctx.strokeRect(bx,y,b,b*1.15);ctx.fillStyle=INK;ctx.fillText(d,bx+b/2,y+b*.6)});return 3*(b+2*s)}
 function bodyEnvelope(it){
-  const {w,h}=it,four=it.style==='four';
-  kraft(w,h,it.style==='big');
+  const {w,h}=it,four=it.style==='four',INK=it.card?'#fff':'#2b2233';
+  if(it.card){ctx.fillStyle=it.card;rr(0,0,w,h,3*s);ctx.fill();ctx.strokeStyle='#f2c935';ctx.lineWidth=2*s;rr(3*s,3*s,w-6*s,h-6*s,3*s);ctx.stroke();
+    ctx.fillStyle='#f2c935';ctx.font='italic 700 '+9*s+'px Georgia,serif';ctx.textAlign='right';ctx.textBaseline='alphabetic';if(!it.leftStamp)ctx.fillText('Merry Christmas',w-8*s,h-7*s);
+    ctx.fillStyle='#3fa35a';[[-1,0],[1,0]].forEach(([d])=>{ctx.beginPath();ctx.ellipse((it.leftStamp?w-22*s:w*.55)+d*7*s,h*.5,7*s,3.5*s,d*.5,0,7);ctx.fill()});ctx.fillStyle='#e0454d';ctx.beginPath();ctx.arc(it.leftStamp?w-22*s:w*.55,h*.5-2*s,2.6*s,0,7);ctx.arc((it.leftStamp?w-22*s:w*.55)+4*s,h*.5+1*s,2.6*s,0,7);ctx.fill()}
+  else kraft(w,h,it.style==='big');
   ctx.fillStyle=INK;ctx.font='700 '+8.5*s+'px '+FONT;ctx.textBaseline='alphabetic';
   if(it.leftStamp){ctx.textAlign='right';ctx.fillText('寄件人：'+it.from,w-8*s,h-8*s)}else{ctx.textAlign='left';ctx.fillText('寄件人：'+it.from,8*s,15*s)}
   const zx=it.leftStamp?w*.36:10*s,zy=h*.38,zw=zipBoxes(zx,zy,it.addr[0],11);
@@ -1119,6 +1177,24 @@ function drawJunk(it){
     ctx.fillStyle='#e9e1cf';rr(x+w*.06,y+h*.06,w*.34,h*.78,8*S);ctx.fill();ctx.strokeStyle='#c9bd9f';ctx.lineWidth=1.5*S;ctx.stroke();
     ctx.fillStyle='#d7262e';ctx.fillRect(x+w*.06,y+h*.78,w*.34,h*.12);
     ctx.strokeStyle='#d7262e';ctx.lineWidth=2*S;ctx.strokeRect(x+w*.56,y+h*.08,w*.3,w*.3*.9);T('陳',x+w*.71,y+h*.08+w*.135,12,'#d7262e');break}
+  case '禮物':{
+    ctx.fillStyle='#c8323a';rr(x,y+h*.22,w,h*.78,5*S);ctx.fill();ctx.fillStyle='#e0454d';rr(x-3*S,y+h*.12,w+6*S,h*.2,4*S);ctx.fill();
+    ctx.fillStyle='#f2c935';ctx.fillRect(x+w*.44,y+h*.12,w*.12,h*.88);ctx.fillRect(x,y+h*.55,w,h*.1);
+    ctx.beginPath();ctx.ellipse(x+w*.36,y+h*.08,w*.14,h*.09,-.5,0,7);ctx.ellipse(x+w*.64,y+h*.08,w*.14,h*.09,.5,0,7);ctx.fill();
+    ctx.fillStyle='#fff';rr(x+w*.06,y+h*.68,w*.34,h*.2,3*S);ctx.fill();T('To:小寶',x+w*.23,y+h*.78,7,'#c8323a');break}
+  case '薑餅人':{
+    ctx.fillStyle='#b5713a';ctx.beginPath();ctx.arc(x+w/2,y+h*.2,h*.18,0,7);ctx.fill();
+    rr(x+w*.22,y+h*.34,w*.56,h*.42,10*S);ctx.fill();rr(x,y+h*.38,w,h*.14,8*S);ctx.fill();
+    rr(x+w*.2,y+h*.66,w*.22,h*.34,8*S);ctx.fill();rr(x+w*.58,y+h*.66,w*.22,h*.34,8*S);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+w*.42,y+h*.17,2.2*S,0,7);ctx.arc(x+w*.58,y+h*.17,2.2*S,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2*S;ctx.beginPath();ctx.arc(x+w/2,y+h*.22,h*.07,.3,Math.PI-.3);ctx.stroke();
+    ctx.fillStyle='#d7262e';[.45,.55,.65].forEach(k=>{ctx.beginPath();ctx.arc(x+w/2,y+h*k,2.6*S,0,7);ctx.fill()});
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.6*S;[[.04,.45],[.88,.45]].forEach(([a,b])=>{ctx.beginPath();for(let i=0;i<3;i++){ctx.moveTo(x+w*a+i*3*S,y+h*b-3*S);ctx.lineTo(x+w*a+i*3*S+2*S,y+h*b+3*S)}ctx.stroke()});break}
+  case '聖誕襪':{
+    ctx.fillStyle='#c8323a';ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.2);ctx.lineTo(x+w*.7,y+h*.2);ctx.lineTo(x+w*.7,y+h*.62);ctx.quadraticCurveTo(x+w*1.02,y+h*.72,x+w*.92,y+h*.92);ctx.quadraticCurveTo(x+w*.6,y+h*1.04,x+w*.24,y+h*.88);ctx.quadraticCurveTo(x+w*.12,y+h*.8,x+w*.2,y+h*.62);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';rr(x+w*.12,y,w*.66,h*.24,6*S);ctx.fill();
+    ctx.fillStyle='#2f7d4a';[[.4,.45],[.5,.6],[.38,.74]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(x+w*a,y+h*b,4*S,0,7);ctx.fill()});
+    ctx.fillStyle='#f2c935';ctx.beginPath();ctx.arc(x+w*.6,y+h*.4,3*S,0,7);ctx.fill();break}
   case '雨傘':{
     ctx.fillStyle='#2c4f9e';ctx.beginPath();ctx.moveTo(x+18*S,y+h*.2);ctx.lineTo(x+w-30*S,y+h*.42);ctx.lineTo(x+w-30*S,y+h*.58);ctx.lineTo(x+18*S,y+h*.8);ctx.closePath();ctx.fill();
     ctx.strokeStyle='#1c3570';ctx.lineWidth=1.5*S;[.35,.5,.65].forEach(k=>{ctx.beginPath();ctx.moveTo(x+20*S,y+h*k);ctx.lineTo(x+w-32*S,y+h*.5);ctx.stroke()});
@@ -1158,6 +1234,7 @@ function drawCat(){
   ctx.beginPath();ctx.moveTo(-56*s,-20*s);ctx.lineTo(-58*s,-38*s);ctx.lineTo(-46*s,-26*s);ctx.moveTo(-40*s,-26*s);ctx.lineTo(-30*s,-38*s);ctx.lineTo(-30*s,-20*s);ctx.fill();
   ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-50*s,-12*s,2.5*s,0,7);ctx.arc(-40*s,-12*s,2.5*s,0,7);ctx.fill();
   ctx.fillStyle='#ff9ab0';ctx.beginPath();ctx.arc(-46*s,-5*s,2*s,0,7);ctx.fill();
+  if(XMAS){ctx.fillStyle='#d7262e';ctx.beginPath();ctx.moveTo(-60*s,-22*s);ctx.lineTo(-28*s,-24*s);ctx.lineTo(-52*s,-52*s);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';rr(-62*s,-27*s,36*s,7*s,3*s);ctx.fill();ctx.beginPath();ctx.arc(-52*s,-53*s,5*s,0,7);ctx.fill()}
   ctx.restore();
 }
 function drawUncle(){
@@ -1185,6 +1262,7 @@ function scene(){
   ctx.fillStyle='#0b7a3e';ctx.fillRect(W*.62,H*.06,W*.34,46*s);ctx.fillStyle='#fff';ctx.font='900 '+20*s+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('郵件處理股',W*.79,H*.06+23*s);
   const cx=W*.12,cy=H*.16,cr=30*s;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,cr,0,7);ctx.fill();ctx.strokeStyle='#0b7a3e';ctx.lineWidth=4*s;ctx.stroke();
   const mins=(t*6)%720;ctx.strokeStyle='#222';ctx.lineWidth=3*s;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(mins/720*6.283)*cr*.5,cy-Math.cos(mins/720*6.283)*cr*.5);ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(mins/60*6.283)*cr*.8,cy-Math.cos(mins/60*6.283)*cr*.8);ctx.stroke();
+  if(XMAS)xmasWall();
   drawUncle();
   const by=belt(),bh=100*s;
   ctx.fillStyle='#c98d52';ctx.fillRect(0,by-34*s,W,H);
@@ -1193,6 +1271,39 @@ function scene(){
   ctx.fillStyle='#4b515b';const off=beltOff%(40*s);for(let x=-off;x<W;x+=40*s)ctx.fillRect(x,by-14*s,3*s,bh+28*s);
   ctx.fillStyle='#2a2e34';ctx.fillRect(0,by+bh+14*s,W,8*s);
   for(const m of marks)postmark(m.x,m.y,m.rot,m.a);
+  if(XMAS)xmasCounter(by);
+}
+/* ---------- 聖誕裝飾 ---------- */
+const SNOW=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,v:.03+Math.random()*.06,p:Math.random()*6}));
+let snowT=0;
+function xmasWall(){
+  const now=performance.now()/1000;
+  // 掛燈彩帶
+  ctx.strokeStyle='#2f7d4a';ctx.lineWidth=5*s;ctx.beginPath();for(let x=0;x<=W;x+=4){const y=10*s+Math.abs(Math.sin(x/(70*s)*Math.PI))*18*s;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+  const C=['#e0454d','#f2c935','#4aa3d8','#ffffff','#7cc35a'];
+  for(let i=0,x=35*s;x<W;x+=70*s,i++){const y=28*s,on=((now*2+i)|0)%3!==0;ctx.fillStyle=C[i%C.length];ctx.globalAlpha=on?1:.35;ctx.beginPath();ctx.ellipse(x,y+5*s,4.5*s,7*s,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#555';ctx.fillRect(x-2.5*s,y-3*s,5*s,4*s)}
+  // 時鐘花圈
+  const cx=W*.12,cy=H*.16,cr=30*s;ctx.strokeStyle='#2f7d4a';ctx.lineWidth=10*s;ctx.beginPath();ctx.arc(cx,cy,cr+6*s,0,7);ctx.stroke();
+  ctx.fillStyle='#e0454d';for(let a=0;a<8;a++){ctx.beginPath();ctx.arc(cx+Math.cos(a*.785)*(cr+6*s),cy+Math.sin(a*.785)*(cr+6*s),3*s,0,7);ctx.fill()}
+  ctx.fillStyle='#d7262e';ctx.beginPath();ctx.moveTo(cx,cy+cr+4*s);ctx.lineTo(cx-14*s,cy+cr-4*s);ctx.lineTo(cx-14*s,cy+cr+12*s);ctx.closePath();ctx.moveTo(cx,cy+cr+4*s);ctx.lineTo(cx+14*s,cy+cr-4*s);ctx.lineTo(cx+14*s,cy+cr+12*s);ctx.closePath();ctx.fill();
+  // 招牌上的積雪
+  ctx.fillStyle='#fff';const sx=W*.62,sw=W*.34,sy=H*.06;ctx.beginPath();ctx.moveTo(sx-4*s,sy+2*s);for(let x=0;x<=sw+8*s;x+=14*s)ctx.quadraticCurveTo(sx-4*s+x+7*s,sy-9*s,sx-4*s+x+14*s,sy+2*s);ctx.lineTo(sx+sw+4*s,sy+6*s);ctx.lineTo(sx-4*s,sy+6*s);ctx.fill();
+  // 聖誕樹（站在櫃台上）
+  const tx0=portrait?W*.86:W*.27,base=belt()-34*s,th=150*s;
+  ctx.fillStyle='#7a4a22';ctx.fillRect(tx0-8*s,base-18*s,16*s,18*s);
+  ctx.fillStyle='#2f7d4a';[[0,1],[.3,.82],[.58,.62]].forEach(([k,sc])=>{ctx.beginPath();ctx.moveTo(tx0,base-th);ctx.lineTo(tx0-58*s*sc,base-18*s-th*k*.55);ctx.lineTo(tx0+58*s*sc,base-18*s-th*k*.55);ctx.closePath();ctx.fill()});
+  ctx.fillStyle='#3fa35a';ctx.beginPath();ctx.moveTo(tx0,base-th);ctx.lineTo(tx0-30*s,base-th*.55);ctx.lineTo(tx0,base-th*.6);ctx.fill();
+  [[-24,-40,'#e0454d'],[20,-60,'#f2c935'],[-10,-90,'#4aa3d8'],[30,-30,'#e0454d'],[-36,-22,'#f2c935'],[8,-118,'#e0454d']].forEach(([dx,dy,c],i)=>{ctx.fillStyle=c;ctx.globalAlpha=((now*1.5+i)|0)%2?1:.6;ctx.beginPath();ctx.arc(tx0+dx*s,base+dy*s,4.5*s,0,7);ctx.fill();ctx.globalAlpha=1});
+  ctx.fillStyle='#f2c935';ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?5*s:12*s,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(tx0+Math.cos(a)*r,base-th-4*s+Math.sin(a)*r)}ctx.closePath();ctx.fill();
+  // 小禮物
+  ctx.fillStyle='#c8323a';ctx.fillRect(tx0+30*s,base-22*s,24*s,22*s);ctx.fillStyle='#f2c935';ctx.fillRect(tx0+40*s,base-22*s,4*s,22*s);
+  ctx.fillStyle='#4aa3d8';ctx.fillRect(tx0-56*s,base-16*s,20*s,16*s);ctx.fillStyle='#fff';ctx.fillRect(tx0-48*s,base-16*s,4*s,16*s);
+}
+function xmasCounter(by){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,by-30*s);for(let x=0;x<=W+20*s;x+=22*s)ctx.quadraticCurveTo(x+11*s,by-40*s-(x/22%3)*2*s,x+22*s,by-30*s);ctx.lineTo(W,by-26*s);ctx.lineTo(0,by-26*s);ctx.fill()}
+function drawSnow(){
+  if(!XMAS)return;const now=performance.now()/1000,dt=Math.min(.05,now-(snowT||now));snowT=now;
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of SNOW){f.y+=f.v*dt;f.p+=dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}const x=(f.x*W+Math.sin(f.p)*12*s+W)%W,y=f.y*H;ctx.beginPath();ctx.arc(x,y,f.r*s*1.4,0,7);ctx.fill()}
 }
 function hintFor(lane){
   if(st!=='play')return 0;
@@ -1220,7 +1331,8 @@ function drawGuide(){
 function drawStamper(){
   const tx0=TX(),rest=laneY(0)-104*s,k=slam>0?Math.sin((1-slam)*Math.PI):0,y=rest+k*((slamY||laneY(0))-rest);
   ctx.fillStyle='#7a4a22';rr(tx0-10*s,y-86*s,20*s,60*s,6*s);ctx.fill();
-  ctx.fillStyle='#d7262e';ctx.beginPath();ctx.arc(tx0,y-92*s,20*s,0,7);ctx.fill();
+  if(XMAS){ctx.fillStyle='#d7262e';ctx.beginPath();ctx.moveTo(tx0-22*s,y-86*s);ctx.quadraticCurveTo(tx0-4*s,y-140*s,tx0+30*s,y-120*s);ctx.lineTo(tx0+22*s,y-86*s);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';rr(tx0-25*s,y-92*s,50*s,12*s,6*s);ctx.fill();ctx.beginPath();ctx.arc(tx0+31*s,y-119*s,7*s,0,7);ctx.fill()}
+  else{ctx.fillStyle='#d7262e';ctx.beginPath();ctx.arc(tx0,y-92*s,20*s,0,7);ctx.fill()}
   ctx.fillStyle='#5a3416';rr(tx0-34*s,y-30*s,68*s,22*s,4*s);ctx.fill();
   ctx.fillStyle='#1d2b4a';ctx.globalAlpha=ph.ink?Math.max(.25,ink):1;rr(tx0-30*s,y-9*s,60*s,9*s,3*s);ctx.fill();ctx.globalAlpha=1;
 }
@@ -1324,6 +1436,7 @@ function frame(ts){
   ctx.save();ctx.lineJoin='round';if(shake>0)ctx.translate((Math.random()-.5)*14*s*shake/.35,(Math.random()-.5)*10*s*shake/.35);
   scene();drawPile();
   for(const it of items)it.kind==='junk'?drawJunk(it):drawMail(it);
+  drawSnow();
   drawTutor();
   drawGuide();drawCat();drawStamper();drawHand();
   for(const f of fx){f.y-=dt*50*s;f.a-=dt*1.1;ctx.globalAlpha=Math.max(0,f.a);ctx.font='900 '+f.size*s+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5*s;ctx.strokeStyle='rgba(20,30,40,.85)';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y)}
