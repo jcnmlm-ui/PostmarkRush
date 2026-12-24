@@ -9,15 +9,15 @@
 <meta name="apple-mobile-web-app-title" content="蓋戳快手">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>蓋戳快手｜胡鬧郵局的蓋郵戳挑戰</title>
-<meta name="description" content="胡鬧郵局新人上工！信一封封從輸送帶滑過來，看準郵票「啪」一聲蓋下郵戳。信會倒著來、貼兩張四張郵票，還有便當、珍奶、存簿和亂跑的貓來搗亂。蓋越準分數越高，看你能蓋出幾公斤的信。手機、電腦都能玩。">
+<meta name="description" content="聖誕夜胡鬧郵局也要加班！聖誕卡一封封從輸送帶滑過來，看準郵票「啪」一聲蓋下郵戳。閃過禮物盒、薑餅人、聖誕襪和戴聖誕帽的貓，你能蓋出幾公斤的聖誕卡？手機、電腦都能玩。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="蓋戳快手｜胡鬧郵局的蓋郵戳挑戰">
-<meta property="og:description" content="胡鬧郵局新人上工！看準郵票「啪」一聲蓋下去，閃過便當、珍奶和亂跑的貓，你能蓋出幾公斤的信？">
+<meta property="og:description" content="聖誕夜也要加班！閃過禮物盒、薑餅人和戴聖誕帽的貓，你能蓋出幾公斤的聖誕卡？">
 <meta property="og:image" content="og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b7a3e">
+<meta name="theme-color" content="#b3202a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a3e'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M15 26h34M15 38h34' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
 <meta name="claude:search" content="《蓋戳快手》，胡鬧郵局的蓋郵戳小遊戲。信件在輸送帶上滑過，點一下畫面或按空白鍵把郵戳蓋在郵票正中央，蓋越準分數越高。左鍵蓋上排、右鍵蓋下排（反過來的信），開場有引導，之後陸續出現雙郵票、四郵票、直式信封、有厚度的便利包、歪貼郵票、退件、印泥變乾要補墨、阿伯踢到開關讓輸送帶變速、客人從天上丟信等變化，並有木琴風背景音樂與音效。類似一鍵節奏遊戲的郵局主題休閒小遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,11 +122,13 @@ canvas{display:block;width:100%;height:100%}
 .tips li em{display:inline-block;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#d7262e;border-radius:4px;padding:0 6px;margin-right:6px}
 .tips li em.k{background:#0b7a3e}
 @media(max-width:640px){.res{grid-template-columns:1fr}.res .big{font-size:44px}}
+.xb{display:inline-block;vertical-align:middle;margin-left:10px;font-size:.36em;background:#d7262e;color:#fff;border-radius:8px;padding:4px 10px;transform:rotate(-6deg)}
+header{background:linear-gradient(#0b7a3e,#0b7a3e) padding-box;border-bottom:4px solid #d7262e}
 .rank{background:#fff;color:var(--g);padding:4px 14px;border-radius:6px;font-weight:900}
 </style>
 <div id="app">
 <header>
-  <h1>蓋戳快手<small>胡鬧郵局・郵件處理股</small></h1>
+  <h1>蓋戳快手<small>胡鬧郵局・聖誕加班中</small></h1>
   <div class="hud">
     <button id="pauseBtn" type="button" hidden>暫停</button>
     <button id="mus" type="button">音樂 開</button>
@@ -139,8 +141,8 @@ canvas{display:block;width:100%;height:100%}
   <button id="tutSkip" type="button" hidden>跳過教學</button>
   <button id="pad" type="button" hidden>補墨<span class="bar"><i id="inkbar"></i></span></button>
   <div class="ov" id="start">
-    <h2>蓋戳快手</h2>
-    <p>胡鬧郵局新人上工！信一封封滑過來，<br>看準郵票「啪」一聲蓋下去，郵戳要壓到郵票才算數。</p>
+    <h2>蓋戳快手<span class="xb">聖誕版</span></h2>
+    <p>聖誕夜也要加班！聖誕卡一封封滑過來，<br>看準郵票「啪」一聲蓋下去，郵戳要壓到郵票才算數。</p>
     <div class="help">
       <div class="pc"><b>滑鼠</b>左鍵：蓋上排<br>右鍵：蓋下排（信放反時）</div>
       <div class="pc" id="pcKeys"></div>
@@ -191,7 +193,7 @@ canvas{display:block;width:100%;height:100%}
       <h4>會遇到的狀況</h4>
       <ol>
         <li>信放反了：郵票跑到下排</li>
-        <li>櫃台雜物：便當、手機、郵局存簿、發票、珍奶、鑰匙、老花眼鏡、號碼牌、印章、雨傘、睡著的貓</li>
+        <li>櫃台雜物：便當、手機、郵局存簿、發票、珍奶、鑰匙、老花眼鏡、號碼牌、印章、雨傘、睡著的貓，聖誕節還多了禮物盒、薑餅人、聖誕襪</li>
         <li>雙郵票：蓋中間可以一戳兩票</li>
         <li>直式信封</li>
         <li>郵票貼歪</li>
@@ -223,6 +225,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="card">
       <h3>更新紀錄</h3>
       <ul class="log">
+        <li><time>12/25</time>聖誕節限定主題：雪花、聖誕樹、聖誕卡、聖誕音樂</li>
         <li><time>12/23</time>教學完成後可以選「開始上班」或「再練習一次」</li>
         <li><time>12/23</time>教學新增扣命與補命練習</li>
         <li><time>12/23</time>暫停畫面可以重看新手教學</li>
@@ -287,7 +290,7 @@ canvas{display:block;width:100%;height:100%}
 
 <script>
 {
-const XMAS=false; /* 聖誕版把這裡改成 true */
+const XMAS=true; /* 聖誕版把這裡改成 true */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
 const $=id=>document.getElementById(id);
 const FONT='"Noto Sans TC",system-ui,sans-serif';
