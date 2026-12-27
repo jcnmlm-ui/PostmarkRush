@@ -52,7 +52,7 @@ header h1 small{display:block;font-size:12px;font-weight:500;opacity:.8}
 #mus{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:900;min-height:36px}
 #mus:focus-visible{outline:2px solid #fff}
 #stage{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:manipulation;cursor:pointer}
-canvas{display:block;width:100%;height:100%}#cv{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%}#cv{position:absolute;inset:0;touch-action:none}
 @media(max-width:560px){header{padding:6px 10px;gap:8px}header h1{font-size:18px}header h1 small{display:none}.hud{gap:8px}.hud b{font-size:20px}#mus,#pauseBtn{padding:4px 9px;min-height:32px;font-size:12px}#lives i{width:18px;height:12px}}
 @media(max-height:480px){.ov{gap:8px;padding:12px}.ov h2{font-size:38px!important}.ov p{font-size:14px}.help div{padding:6px 10px;font-size:13px;line-height:1.5}.ov button{padding:10px 30px;font-size:17px}.ov .ghost{padding:7px 20px;font-size:14px}header{padding:4px 12px}header h1{font-size:17px}header h1 small{display:none}#mus,#pauseBtn{min-height:30px;padding:3px 10px}#pad{width:82px!important;height:52px!important;bottom:6px!important;font-size:14px!important;gap:3px!important}#pad .bar{width:58px}}
 #tutSkip{position:absolute;right:10px;bottom:12px;z-index:3;background:rgba(28,36,51,.85);color:#fff;border:2px solid #ffd23f;border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;min-height:40px}
@@ -190,7 +190,7 @@ canvas{display:block;width:100%;height:100%}#cv{position:absolute;inset:0}
         <li><b>下排</b>（信放反時）：滑鼠右鍵、<span id="helpDown"></span>、手機點虛線下方</li>
         <li><b>補墨</b>：<span id="helpInk"></span> 或下方的補墨按鈕；<b>暫停</b>：<span id="helpPause"></span> 或右上角按鈕</li>
         <li>電腦版可以在「按鍵設定」換成自己習慣的鍵。</li>
-        <li>第一次玩會先跑新手教學（17 步，每種狀況都會教一次），之後也可以從開始畫面的「新手教學」重看。</li>
+        <li>第一次玩會先問你要不要看新手教學（18 步，每種狀況都會教一次），之後也可以從開始畫面的「新手教學」重看。</li>
       </ul>
       <h4>得分</h4>
       <ul>
@@ -221,7 +221,7 @@ canvas{display:block;width:100%;height:100%}#cv{position:absolute;inset:0}
         <li>四張郵票：兩組各蓋一下中間</li>
         <li>印泥會乾：變淡要補墨</li>
         <li>阿伯踢到開關：輸送帶忽快忽慢</li>
-        <li>上下都有郵票（110 秒後）：上排、下排都要蓋</li>
+        <li>上下都有郵票（約 290 秒後）：上排、下排都要蓋</li>
       </ol>
       <h4>職級</h4>
       <p id="rankList"></p>
@@ -242,6 +242,11 @@ canvas{display:block;width:100%;height:100%}#cv{position:absolute;inset:0}
       <h3>更新紀錄</h3>
       <ul class="log">
         <li><time>12/27</time>貓咪會一跳一跳衝過去了</li>
+        <li><time>12/27</time>修正連續快按、上下同時按時少蓋一下</li>
+        <li><time>12/27</time>關卡改成每 20 秒加入一種，後段加速放慢</li>
+        <li><time>12/27</time>修正紙箱走掉後虛線圈卡在高處</li>
+        <li><time>12/27</time>新手教學新增減速技能</li>
+        <li><time>12/27</time>第一次玩會先問要不要看教學</li>
         <li><time>12/27</time>新增減速技能：集滿能量可讓時間變慢 5 秒</li>
         <li><time>12/27</time>修正手機橫放時下方按鈕被切掉</li>
         <li><time>12/27</time>修正蓋戳光圈跑到左上角的問題</li>
@@ -293,6 +298,12 @@ canvas{display:block;width:100%;height:100%}#cv{position:absolute;inset:0}
       </ul>
       <button type="button" class="close">關閉</button>
     </div>
+  </div>
+  <div class="ov" id="ask" hidden>
+    <h2>第一次來上班嗎？</h2>
+    <p>要不要先看新手教學？大約 2 分鐘，每種狀況都讓你練一次，做錯可以重來。</p>
+    <div class="row"><button id="askTut" type="button">看新手教學</button><button id="askGo" class="ghost" type="button">直接上班</button></div>
+    <p style="opacity:.8;font-size:14px">之後想看，開始畫面和暫停畫面都有「新手教學」。</p>
   </div>
   <div class="ov" id="tutEnd" hidden>
     <h2>教學完成！</h2>
@@ -401,8 +412,8 @@ let mStep=0,mNext=0,mTimer=null;
 function marimba(m,t0,v){osc('sine',hz(m),t0,.35,v,musBus);osc('sine',hz(m)*4,t0,.05,v*.25,musBus)}
 function musicTick(){
   if(!ac)return;
-  const bpm=(st==='play'?(104+Math.min(44,t*.45))*Math.sqrt(ufo.mul)*(.45+.55*slowK):96);
-  const sp=60/bpm/4,lvl=st!=='play'?0:t<20?0:t<60?1:2;
+  const bpm=(st==='play'?(104+Math.min(44,t*.17))*Math.sqrt(ufo.mul)*(.45+.55*slowK):96);
+  const sp=60/bpm/4,lvl=st!=='play'?0:t<20?0:t<90?1:2;
   while(mNext<ac.currentTime+.15){
     const N=MA.length,i=mStep%N,bar=(i/16|0)%CHS.length,c=CHS[bar],k=i%16,loop=(mStep/N|0)%2;
     if(k%4===0)osc('triangle',hz(c[0]-24+(k===8?7:0)),mNext,.22,.32,musBus);
@@ -657,22 +668,23 @@ const ABROAD=[['美國',['Emma Brown','Jack Miller','Olivia Clark']],['加拿大
   ['日本',['田中さくら','高橋ゆうた','山本ひなた','中村めぐみ']],['韓國',['박서연','이하늘','김보람']],['泰國',['สมชาย ใจดี']],['越南',['Nguyễn Lan','Trần Minh']],['印尼',['Budi Santoso']],['馬來西亞',['Aisyah Razak']],['新加坡',['Tan Wei Ling']],['菲律賓',['Maria Reyes']],['印度',['Priya Nair','Arjun Mehta']],['蒙古',['Болд Сараа']],
   ['埃及',['أحمد حسن']],['肯亞',['Wanjiru Otieno']],['奈及利亞',['Chidi Okoro']],['南非',['Thabo Nkosi']],['摩洛哥',['Yasmine Alami']],['迦納',['Kofi Mensah']],['澳洲',['Ruby Evans','Noah Scott']],['紐西蘭',['Mia Harris']],['巴西',['João Souza']],['墨西哥',['Elena Flores']],['阿根廷',['Sofía Paz']],['智利',['Camila Rojas']]];
 const RANKS=[[0,'實習窗口'],[800,'見習郵務佐'],[2000,'郵務佐'],[3500,'郵務士'],[5500,'資深郵務士'],[8000,'蓋章小能手'],[11000,'窗口紅人'],[15000,'股長'],[20000,'課長'],[26000,'經理'],[33000,'副局長'],[42000,'局長'],[55000,'郵戳達人'],[70000,'郵戳之神'],[90000,'傳說中的蓋戳快手'],[110000,'蓋戳大將軍'],[130000,'印泥煉金術師'],[155000,'蓋戳宗師'],[180000,'蓋戳帝王'],[210000,'郵戳仙人'],[250000,'胡鬧郵局永久榮譽局長'],[300000,'蓋戳宇宙霸主']];
+// 每 20 秒加入一種新東西
 const PHASES=[
  [10,'go',XMAS?'聖誕加班開始！':'上班囉！','開始扣命囉'],
- [26,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 '+keyTxt('down',' ')],
- [34,'junk','櫃台很亂…','別蓋到奇怪的東西'],
- [42,'two','雙郵票！','貼得近，可以一戳兩票'],
- [50,'vert','直式信封','郵票位置不一樣囉'],
- [58,'crooked','郵票貼歪了','盯緊郵票在哪'],
- [66,'pack','便利包來了','鼓鼓的看起來比較高，照樣蓋'],
- [70,'box','紙箱來了！','看起來很高，其實蓋得到'],
- [74,'ret','退件混進來了','蓋過的別再蓋'],
- [78,'prepaid','便利箱：已付郵資','印好的郵資不用蓋'],
- [82,'four','四張郵票！','兩戳搞定'],
- [90,'ink','印泥會乾喔','變淡了就按補墨'],
- [100,'uncle','阿伯在附近…','輸送帶會忽快忽慢'],
- [62,'catjump','貓咪跑進來了','牠跳過去時別蓋下去'],
- [110,'both','上下都有郵票！','上排、下排都要蓋'],
+ [30,'flip','信放反了！',()=>touchMode?'郵票跑到下排，點虛線下方':'郵票跑到下排，按右鍵或 '+keyTxt('down',' ')],
+ [50,'junk','櫃台很亂…','別蓋到奇怪的東西'],
+ [70,'two','雙郵票！','貼得近，可以一戳兩票'],
+ [90,'vert','直式信封','郵票位置不一樣囉'],
+ [110,'crooked','郵票貼歪了','盯緊郵票在哪'],
+ [150,'pack','便利包來了','鼓鼓的看起來比較高，照樣蓋'],
+ [170,'box','紙箱來了！','看起來很高，其實蓋得到'],
+ [190,'ret','退件混進來了','蓋過的別再蓋'],
+ [210,'prepaid','便利箱：已付郵資','印好的郵資不用蓋'],
+ [230,'four','四張郵票！','兩戳搞定'],
+ [250,'ink','印泥會乾喔','變淡了就按補墨'],
+ [270,'uncle','阿伯在附近…','輸送帶會忽快忽慢'],
+ [130,'catjump','貓咪跑進來了','牠跳過去時別蓋下去'],
+ [290,'both','上下都有郵票！','上排、下排都要蓋'],
 ];
 PHASES.sort((a,b)=>a[0]-b[0]);
 /* 每天、每次重來都不太一樣：
@@ -683,7 +695,7 @@ function newRun(){
   const d=new Date(),day=mulberry(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()),dr=()=>day(),rr_=Math.random;
   const fav=['two','pack','v','big','box','four'][dr()*6|0],rhythm=['even','burst','wave'][dr()*3|0];
   const k={};for(const n of ['two','pack','v','big','box','four','both','crook','junk'])k[n]=.8+rr_()*.45;k[fav]*=1.45;
-  const pt=[];PHASES.forEach((p,i)=>{let v=p[0];if(v>GRACE)v+=(rr_()*2-1)*2.5;if(i)v=Math.max(v,pt[i-1]+3);pt.push(v)});
+  const pt=[];PHASES.forEach((p,i)=>{let v=p[0];if(v>GRACE)v+=rr_()*2-1;pt.push(v)});
   RUN={pt,k,fav,rhythm,flip:.32+rr_()*.16,rxJ:rr_()*12,ph0:rr_()*6.28,burst:0,wj:.95+rr_()*.1};
 }
 const SPEC={box:[1200,40,20],both:[20,26,.3],h:[15,23,.3],big:[40,26,.6],two:[20,25,.3],four:[25,30,.3],v:[15,23,.3],pack1:[300,28,3],pack2:[500,33,4],pack3:[800,38,5]};
@@ -705,6 +717,8 @@ const KN={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'
 const keyName=c=>!c?'—':KN[c]||(c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')?'數字鍵 '+c.slice(6):c);
 const keysOf=a=>KEYS[a].filter(Boolean);
 const keyTxt=(a,sep=' 或 ')=>keysOf(a).map(keyName).join(sep)||'（未設定）';
+// 音效失敗不能影響蓋戳
+for(const k in SFX){const f=SFX[k];if(typeof f==='function')SFX[k]=(...a)=>{try{return f(...a)}catch(e){}}}
 const actionOf=code=>{for(const [a] of ACTIONS)if(KEYS[a].includes(code))return a;return null};
 let touchMode=false;try{touchMode=matchMedia('(pointer:coarse)').matches}catch(e){}
 let best=0;try{best=+localStorage.getItem('stampBest')||0}catch(e){}
@@ -719,7 +733,7 @@ let parts=[],hitStop=0,flashA=0,comboPulse=0,imp=0,panic=0,panicLog=[],shame=nul
 const LW=()=>150*s,LH=()=>96*s,belt=()=>portrait?H*.46:H<420?H*.52:H*.56,TX=()=>portrait?Math.max(W*.3,110*s):W*.42;
 const splitY=()=>(laneY(0)+laneY(1))/2-(typeof guideOff==='number'?guideOff:0);
 const laneY=l=>belt()+(l?L1:L0)*s;
-function baseSpeed(){return Math.min(520,170+t*2+Math.floor(combo/10)*10)*s}
+function baseSpeed(){return Math.min(520,170+(t<60?t*2:120+(t-60)*.6)+Math.min(8,Math.floor(combo/10))*10)*s}   // 連擊加速最多 +80
 function speed(){if(hold)return 0;if(tutor)return 150*s*ufo.mul;return Math.min(baseSpeed()*ufo.mul,560*s)}
 const tx=(it,g)=>it.flip?it.x+it.w-g.rx:it.x+g.rx;
 function itemTop(it){if(it.kind==='junk')return belt()+(100*s-it.h)/2;return it.flip?belt()+(L1+24)*s-it.h:belt()}
@@ -734,11 +748,11 @@ function makeMail(forceFlip,forceStyle,upright,neat){
     else if(ph.box&&Math.random()<.12*K('box'))style='box';
     else{const L=[['four','four',.12],['two','two',.18],['pack','pack',.14],['v','vert',.27]].filter(q=>ph[q[1]]),sum=L.reduce((q,[n,,p])=>q+p*K(n),0),fit=Math.min(1,.7/sum);   // 普通橫式信封至少留三成
       let acc=0;for(const [n,,p] of L){acc+=p*K(n)*fit;if(r<acc){style=n;break}}
-      if(style==='h'&&t>25&&Math.random()<.15*K('big'))style='big'}
+      if(style==='h'&&t>20&&Math.random()<.15*K('big'))style='big'}
   }
   const it={kind:'letter',style,flip,x:W+20*s,fy:0,vy:0,landed:true,done:false,ink:[],wob:Math.random()*6,to:newName(),from:newName(),addr:pick(ADDRS),thick:0,yel:Math.random()<.5};
   // 國際航空信：偶爾才出現一封
-  if((style==='h'||style==='both')&&!tutor&&t>15&&Math.random()<.1){const [c,ns]=pick(ABROAD);it.air=true;it.land=c;it.nm=pick(ns);it.to=c+' '+it.nm}
+  if((style==='h'||style==='both')&&!tutor&&t>40&&Math.random()<.1){const [c,ns]=pick(ABROAD);it.air=true;it.land=c;it.nm=pick(ns);it.to=c+' '+it.nm}
   let w=LW()*(tutor?1:RUN.wj*(.97+Math.random()*.06)),h=LH();
   if(style==='big'){w*=1.2;h*=1.15}
   if(style==='two')w*=1.38;
@@ -782,12 +796,12 @@ function makeBad(){
 function spawn(){
   let it;
   if(ph.flip&&!firstOf[1])it=makeMail(true);
-  else if(ph.junk&&Math.random()<((ph.ret?.22:.15)+Math.min(.08,Math.max(0,(t-120)/800)))*RUN.k.junk)it=makeBad();
+  else if(ph.junk&&Math.random()<((ph.ret?.22:.15)+Math.min(.08,Math.max(0,(t-300)/800)))*RUN.k.junk)it=makeBad();
   else it=makeMail();
   if(it.kind==='letter'){const L=it.flip?1:0;if(!firstOf[L])firstOf[L]=it}
   items.push(it);lastSpawn=it;
-  // 越後面越密：30 秒後間距逐步縮小，約 200 秒時縮到 6 成
-  const dens=t<GRACE?1.3:t<30?1:Math.max(.6,.9-(t-30)*.0018);
+  // 越後面越密：30 秒後間距逐步縮小，約 360 秒時縮到 6 成
+  const dens=t<GRACE?1.3:t<30?1:Math.max(.6,.9-(t-30)*.0009);
   let gm=1;
   if(t>GRACE){
     if(RUN.rhythm==='wave')gm=1+.16*Math.sin(t/8+RUN.ph0);                       // 一陣緊一陣鬆
@@ -829,7 +843,8 @@ function gainSlow(p){
   if(slowP>=SLOW_NEED){pop(TX(),belt()-120*s,touchMode?'減速可以用了！':'減速可以用了！按 '+keyName(keysOf('slow')[0]),'#9fd8ff',24);SFX.combo(20)}slowUI();
 }
 function useSlow(){
-  if(!SLOW||st!=='play'||tutor||slowT>0||slowP<SLOW_NEED)return;
+  if(!SLOW||st!=='play'||slowT>0||slowP<SLOW_NEED)return;
+  if(tutor){if(!TUT[tutor.i].slow||!tutor.started||tutor.wait>0)return;tutor.slowed=true}
   slowP=0;slowT=SLOW_SEC;SFX.slow(1);pop(TX(),belt()-150*s,'慢～慢～來～','#9fd8ff',30);slowUI();
 }
 // 沒蓋也會隨時間慢慢累積：一開始每秒 +1，玩越久越快，最多每秒 +3
@@ -869,9 +884,12 @@ function envMiss(it,x,y,done){
   SFX.meh();if(it.env>=3)shake=.15;
   it.sq=.7;burst(x,y,0);chaos(10+8*it.env,done?'重複蓋':'蓋到信封');
 }
+const lastHit=[-1e9,-1e9];
 function strike(lane){
-  if(st!=='play'||slam>.6)return;
+  if(st!=='play')return;
   if(!ph.flip)lane=0;
+  // 只擋同一排 35 毫秒內的重複訊號（按鍵彈跳）；上下兩排各自計算，同時按兩下都算數
+  const nowT=performance.now();if(nowT-lastHit[lane]<35)return;lastHit[lane]=nowT;
   // 補償按鍵與上一格畫面之間的時間差：信在這段時間裡其實已經又往左走了一點
   const lag=Math.min(.05,Math.max(0,(performance.now()-lastUpd)/1000)),x=TX()+speed()*slowK*lag;
   // 先找「這一排、壓得到郵票」的信；找不到才看戳圈底下是什麼（信封、雜物或桌子）
@@ -880,10 +898,10 @@ function strike(lane){
   if(!it)it=items.find(i=>i.landed&&x>=i.x&&x<=i.x+i.w&&covers(i,laneY(lane)));
   const y=laneY(lane)-(it?it.thick:0);
   slamY=y;
-  if(ph.ink&&ink<=.02){slam=1;SFX.dry();combo=0;pop(x,y-72*s,'沒墨了！快補墨','#ffb3b3',22);chaos(10,'沒墨還硬蓋');return}
-  if(catHit(y)&&!(ph.ink&&ink<=.02)){if(tutor)tutor.fail=true;slam=1;SFX.stamp();SFX.meow();shake=.3;pop(TX(),y-72*s,'蓋到貓了！喵嗚！','#ffd23f',24);catJ.vx*=1.8;imp=1;fur(TX(),y);chaos(50,'蓋到跳過去的貓');hurt('你蓋到跳過去的貓…');return}
-  if(hold&&it===holdItem&&!it.targets.some(g=>!g.done&&g.lane===lane&&Math.abs(tx(it,g)-x)<=REACH*s)){slam=1;SFX.dry();pop(x,y-72*s,'是另一排喔','#fff',22);chaos(6,'蓋錯排');return}
-  slam=1;SFX.stamp();imp=1;
+  if(ph.ink&&ink<=.02){slamGo();SFX.dry();combo=0;pop(x,y-72*s,'沒墨了！快補墨','#ffb3b3',22);chaos(10,'沒墨還硬蓋');return}
+  if(catHit(y)&&!(ph.ink&&ink<=.02)){if(tutor)tutor.fail=true;slamGo();SFX.stamp();SFX.meow();shake=.3;pop(TX(),y-72*s,'蓋到貓了！喵嗚！','#ffd23f',24);catJ.vx*=1.8;imp=1;fur(TX(),y);chaos(50,'蓋到跳過去的貓');hurt('你蓋到跳過去的貓…');return}
+  if(hold&&it===holdItem&&!it.targets.some(g=>!g.done&&g.lane===lane&&Math.abs(tx(it,g)-x)<=REACH*s)){slamGo();SFX.dry();pop(x,y-72*s,'是另一排喔','#fff',22);chaos(6,'蓋錯排');return}
+  slamGo();SFX.stamp();imp=1;
   const a=ph.ink?Math.max(.12,ink):1,rot=(Math.random()-.5)*.6;
   if(ph.ink){ink=Math.max(0,ink-.08);inkUI()}
   if(!it){combo=0;marks.push({x,y,rot,a});pop(x,y-72*s,'蓋到桌子！','#fff');SFX.meh();burst(x,y,0);chaos(15,'蓋到桌子');return}
@@ -942,6 +960,7 @@ function cancel(it,pair){
   it.ink0=it.ink.length;
 }
 function mkRet(){const it=makeMail(false,'h');it.kind='ret';it.say='這封蓋過了！';cancel(it);return it}
+const slowTxt=()=>touchMode||!keysOf('slow').length?'點畫面下方發亮的「減速」鈕':'按 '+keyName(keysOf('slow')[0])+'，或點下方發亮的「減速」鈕';
 const TUT=[
  {txt:()=>'信會從右邊滑過來。郵票進到紅色虛線圈時，'+upTxt()+'，把郵戳蓋下去！',hold:true,make:()=>[makeMail(false,'h')]},
  {txt:()=>'這次不會停下來，自己抓時機。蓋得越準分數越高！',make:()=>[makeMail(false,'h')]},
@@ -959,13 +978,15 @@ const TUT=[
  {txt:()=>'印泥快乾了！先補墨（'+inkTxt()+'），再蓋這封信。',ink:true,make:()=>[makeMail(false,'h')]},
  {txt:()=>'阿伯踢到開關，輸送帶變快了！穩住，照樣抓時機。',uncle:true,make:()=>[makeMail(false,'h'),makeMail(false,'h')]},
  {txt:()=>'上下都有郵票：上排、下排都要蓋！',make:()=>[makeMail(false,'both')]},
+ ...(SLOW?[{txt:()=>tutor&&tutor.slowed?'變慢了！趁這 5 秒看準郵票，慢慢蓋。用完要重新累積：蓋得準集得快，沒蓋也會慢慢增加。':'信太快、來不及的時候，就用減速技能！能量集滿了，'+slowTxt()+'。',slow:true,make:()=>[makeMail(false,'h'),makeMail(false,'two')]}]:[]),
  {txt:()=>'被扣了一條命！郵票沒蓋到、蓋到雜物或不能蓋的東西都會扣命（共 3 條）。命數下面的黃條是補命條：現在連續蓋出 3 個完美，把命補回來！',life:true,make:()=>[makeMail(false,'h'),makeMail(false,'h'),makeMail(false,'h')]},
  {txt:()=>'命補回來了！正式上班時補命條要集比較久，蓋得越準、連擊越長、越後面累積越快。教學完成！',end:true}
 ];
 function tutBegin(){
-  const T=tutor,step=TUT[T.i];T.fail=false;T.refilled=false;T.catGone=false;T.items=[];
+  const T=tutor,step=TUT[T.i];T.fail=false;T.refilled=false;T.slowed=false;T.freeze=false;T.catGone=false;T.items=[];
   if(step.end){T.wait=5;T.next='done';return}
   if(step.flip)ph.flip=true;
+  if(SLOW){slowT=0;slowP=step.slow?SLOW_NEED:0;$('slowBtn').hidden=!step.slow;slowUI();if(step.slow){ufo.target=1.9;SFX.combo(20)}else if(!step.uncle)ufo.target=1}
   if(step.life){lives=2;lifeP=70;setLives();shake=.35;SFX.miss();pop(TX(),belt()-150*s,'扣一條命！','#ff6b6b',30)}
   if(step.ink){ph.ink=true;$('pad').hidden=false;ink=0;inkUI()}
   if(step.uncle){Object.assign(ufo,{on:true,t0:t,until:t+999,target:1.6,say:'啊…踢到了'});setTimeout(SFX.kick,200)}
@@ -983,7 +1004,8 @@ function tutUpdate(dt){
   const first=T.items.find(o=>o.kind==='letter'&&!o.done);
   if(step.hold&&first&&!hold){const g=first.targets[0];if(tx(first,g)<=TX()){first.x+=TX()-tx(first,g);hold=true;holdItem=first;holdLane=g.lane;SFX.tick()}}
   ufo.mul+=(ufo.target-ufo.mul)*Math.min(1,dt*4);
-  const v=speed();beltOff+=v*dt;
+  if(step.slow&&T.items[0]&&!T.slowed&&T.items[0].x<=TX()+(W-TX())*.3)T.freeze=true;   // 停下來等玩家按減速
+  const v=T.freeze&&!T.slowed?0:speed();beltOff+=v*dt;
   for(const o of items)o.x-=v*dt;
   for(const m of marks)m.x-=v*dt;
   updCat(dt);
@@ -995,6 +1017,7 @@ function tutUpdate(dt){
     }
     if(step.cat&&catJ)allOk=false;
     if(step.ink&&!T.refilled)allOk=allOk&&false;
+    if(step.slow&&!T.slowed)allOk=false;
     if(step.life&&allOk&&lives<3){fail=true;allOk=false}
     if(fail){T.items.forEach(o=>o.done=true);items=items.filter(o=>!T.items.includes(o));T.items=[];catJ=null;pop(TX(),belt()-110*s,step.life?'要 3 個完美才補得回來，再一次！':'再試一次！','#ffd23f',step.life?22:28);SFX.soft();T.wait=1;T.next=T.i}
     else if(allOk){pop(TX(),belt()-110*s,pick(['很好！','漂亮！','就是這樣！','學會了！']),'#7fe08a',28);SFX.good();T.wait=1.1;T.next=T.i+1}
@@ -1004,7 +1027,7 @@ function tutUpdate(dt){
 function finishTut(skip){tutSeen=true;try{localStorage.setItem('stampTut','1')}catch(e){}
   if(skip){start({});return}
   st='tutend';tutor=null;items=[];catJ=null;hold=false;musicStop();SFX.fanfare();
-  $('pauseBtn').hidden=true;$('tutSkip').hidden=true;$('pad').hidden=true;$('tutEnd').hidden=false;$('tutGo').focus();}
+  $('pauseBtn').hidden=true;$('tutSkip').hidden=true;$('pad').hidden=true;$('slowBtn').hidden=true;slowT=0;$('tutEnd').hidden=false;$('tutGo').focus();}
 function drawTutor(){
   if(!tutor)return;const step=TUT[tutor.i];if(!step)return;
   const txt=step.txt(),bw=Math.min(W-24,620*s),bx=(W-bw)/2,by=10*s,fs=Math.max(14,17*s);
@@ -1016,13 +1039,15 @@ function drawTutor(){
   ctx.fillStyle='#fff';ctx.font='700 '+fs+'px '+FONT;lines.forEach((l,i)=>ctx.fillText(l,bx+16,by+28*s+i*fs*1.45));
   ctx.restore();
 }
+// 第一次玩：先問要不要看教學
+function begin(){if(tutSeen){start({});return}$('start').hidden=true;$('ask').hidden=false;$('askTut').focus()}
 function start(opts){
   const tut=!!(opts&&opts.tutorial);
   au();
-  items=[];fx=[];marks=[];score=0;combo=0;maxCombo=0;lives=3;t=0;nextGap=0;perfects=0;stamped=0;slam=0;
-  $('tutEnd').hidden=true;parts=[];hitStop=0;flashA=0;imp=0;panic=0;panicLog=[];shame=null;capReq=null;shameScore=0;clearTimeout(shameTimer);pile=[];cd=0;lifeP=0;slowP=0;slowT=0;slowK=1;bothN=0;catJ=null;catT=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
+  items=[];fx=[];marks=[];score=0;combo=0;maxCombo=0;lives=3;t=0;nextGap=0;perfects=0;stamped=0;slam=0;stampY=slamFrom=null;guideOff=0;
+  $('tutEnd').hidden=true;$('ask').hidden=true;parts=[];hitStop=0;flashA=0;imp=0;panic=0;panicLog=[];shame=null;capReq=null;shameScore=0;clearTimeout(shameTimer);pile=[];cd=0;lifeP=0;slowP=0;slowT=0;slowK=1;bothN=0;catJ=null;catT=0;$('pz').hidden=true;ph={};phIdx=0;banner=null;ink=1;hold=false;holdItem=null;tutDone=[false,false];firstOf=[null,null];lastSpawn=null;nIdx=[0,0];dropT=0;uncleT=0;
   Object.assign(ufo,{mul:1,target:1,on:false,until:-99});newRun();
-  dbgRun=false;const dbg=location.hash.match(/^#t-(\d+)$/);if(dbg){dbgRun=true;t=+dbg[1];tutDone[0]=true;if(t>=26){tutDone[1]=true;firstOf[1]={}}}
+  dbgRun=false;const dbg=location.hash.match(/^#t-(\d+)$/);if(dbg){dbgRun=true;t=+dbg[1];tutDone[0]=true;if(t>=30){tutDone[1]=true;firstOf[1]={}}}
   $('sc').textContent=0;setLives();inkUI();$('pad').hidden=true;$('start').hidden=true;$('end').hidden=true;
   tutor=tut?{i:0,items:[],wait:0,next:0,started:false}:null;$('tutSkip').hidden=!tut;
   if(tut){tutDone=[true,true];firstOf=[{},{}]}
@@ -1057,11 +1082,18 @@ function over(why){
 /* ================= INPUT ================= */
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button'))return;e.preventDefault();
-  if(e.pointerType==='mouse'){touchMode=false;if(e.button===0)strike(0);else if(e.button===2)strike(1)}
-  else{touchMode=true;const r=stage.getBoundingClientRect();strike(e.clientY-r.top>splitY()?1:0)}
+  if(e.pointerType==='mouse'||e.target.closest('button'))return;e.preventDefault();touchHit(e);
 });
-$('slowBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.pointerType!=='mouse')touchMode=true;useSlow()});
+let lastTouch=-1e9;
+function touchHit(e){touchMode=true;lastTouch=performance.now();const r=stage.getBoundingClientRect();strike(e.clientY-r.top>splitY()?1:0)}
+// 滑鼠用 mousedown：左鍵還沒放開就按右鍵時，瀏覽器不會再送 pointerdown
+stage.addEventListener('mousedown',e=>{
+  if(e.target.closest('button')||performance.now()-lastTouch<800)return;
+  touchMode=false;if(e.button===0)strike(0);else if(e.button===2)strike(1);
+});
+$('slowBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.pointerType==='mouse'){useSlow();return}
+  // 手機：能量還沒滿時，這顆按鈕不擋蓋戳；剛啟動的 0.4 秒內連點不算
+  touchMode=true;if(st==='play'&&!tutor&&(slowT>0?slowT<SLOW_SEC-.4:slowP<SLOW_NEED))touchHit(e);else useSlow()});
 $('pad').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();refill()});
 $('pad').addEventListener('click',e=>{e.stopPropagation();refill()});
 addEventListener('keydown',e=>{
@@ -1076,7 +1108,7 @@ addEventListener('keydown',e=>{
   if(st==='play'){
     if(a==='up'){e.preventDefault();touchMode=false;strike(0)}
     else if(a==='down'){e.preventDefault();touchMode=false;strike(1)}
-  }else if((e.code==='Space'||e.code==='Enter')&&document.activeElement.tagName!=='BUTTON'&&!document.querySelector('.panel:not([hidden])')){e.preventDefault();start(tutSeen?{}:{tutorial:true})}
+  }else if((e.code==='Space'||e.code==='Enter')&&document.activeElement.tagName!=='BUTTON'&&!document.querySelector('.panel:not([hidden])')){e.preventDefault();if($('ask').hidden)begin();else $('askTut').focus()}
 });
 /* ---------- 按鍵設定 ---------- */
 let capKey=null;
@@ -1122,7 +1154,7 @@ $('keyReset').addEventListener('click',()=>{KEYS=JSON.parse(JSON.stringify(KEY_D
 for(const id of ['keysBtn','keysBtn2'])$(id).addEventListener('click',e=>{e.stopPropagation();capKey=null;$('keys').hidden=false;$('keys').scrollTop=0;renderKeys('點一格，再按你想用的鍵。');$('keys').querySelector('.close').focus({preventScroll:true})});
 renderKeys('');
 $('rankList').textContent=RANKS.map(([n,m],i)=>m+(i?'（'+n.toLocaleString()+'）':'')).join(' → ');
-$('go').addEventListener('click',()=>start(tutSeen?{}:{tutorial:true}));$('again').addEventListener('click',()=>start({}));
+$('go').addEventListener('click',begin);$('askTut').addEventListener('click',e=>{e.stopPropagation();start({tutorial:true})});$('askGo').addEventListener('click',e=>{e.stopPropagation();finishTut(true)});$('again').addEventListener('click',()=>start({}));
 $('tutBtn').addEventListener('click',e=>{e.stopPropagation();start({tutorial:true})});
 $('tutSkip').addEventListener('pointerdown',e=>e.stopPropagation());$('tutSkip').addEventListener('click',e=>{e.stopPropagation();finishTut(true)});
 $('shameSave').addEventListener('click',e=>{e.stopPropagation();saveShame()});
@@ -1762,10 +1794,18 @@ function hintFor(lane){
 }
 // 戳圈跟著箱子、便利包的高度往上飄，離開後再飄回來
 let guideOff=0,lastG=0;
-function guideTarget(){let off=0;const x=TX();for(const it of items){if(!it.thick||!it.landed)continue;if(x>=it.x-70*s&&x<=it.x+it.w+30*s)off=Math.max(off,it.thick)}return off}
+// 以「下一張要蓋的郵票」決定高度；附近沒有要蓋的，才看圈底下的東西
+function guideTarget(){
+  const x=TX();let off=null,bd=1e9,under=0;
+  for(const it of items){if(!it.landed)continue;
+    if(it.thick&&x>=it.x-10*s&&x<=it.x+it.w+4*s)under=Math.max(under,it.thick);
+    if(it.kind!=='letter'||it.done)continue;
+    for(const g of it.targets){if(g.done)continue;const d=tx(it,g)-x,ad=Math.abs(d);if(d>-REACH*s&&d<150*s&&ad<bd){bd=ad;off=it.thick||0}}}
+  return off!==null&&(bd<95*s||!under)?off:under;
+}
 function drawGuide(){
   const nowG=performance.now(),gdt=Math.min(.05,(nowG-(lastG||nowG))/1000);lastG=nowG;
-  guideOff+=(guideTarget()-guideOff)*Math.min(1,gdt*5);
+  guideOff+=(guideTarget()-guideOff)*Math.min(1,gdt*Math.max(14,speed()/s/22));
   const tx0=TX();
   for(const L of ph.flip?[0,1]:[0]){
     const ty=laneY(L)-guideOff,hs=hintFor(L);
@@ -1776,8 +1816,10 @@ function drawGuide(){
   ctx.fillStyle='rgba(255,72,72,.9)';ctx.beginPath();ctx.moveTo(tx0-9*s,belt()+124*s);ctx.lineTo(tx0+9*s,belt()+124*s);ctx.lineTo(tx0,belt()+112*s);ctx.fill();
   if(touchMode&&ph.flip&&st==='play'){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2*s;ctx.setLineDash([10*s,10*s]);ctx.beginPath();const sy=splitY();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();ctx.setLineDash([]);}
 }
+let stampY=null,slamFrom=null;
+function slamGo(){const hit=slamY||laneY(0);slamFrom=stampY===null?null:Math.min(stampY,hit-30*s);slam=1}
 function drawStamper(){
-  const tx0=TX(),rest=laneY(0)-104*s,k=slam>0?Math.sin((1-slam)*Math.PI):0,y=rest+k*((slamY||laneY(0))-rest);
+  const tx0=TX(),rest=laneY(0)-104*s,p=Math.pow(1-slam,.75),k=slam>0?Math.sin(p*Math.PI):0,hit=slamY||laneY(0),y=slam>0&&p<.5&&slamFrom!==null?slamFrom+(hit-slamFrom)*k:rest+k*(hit-rest);stampY=y;
   ctx.save();autoInk=1.6;
   if(imp){const q=imp;ctx.translate(tx0,y);ctx.scale(1+.1*q,1-.12*q);ctx.translate(-tx0,-y)}
   if(ART.E01&&!XMAS){const X=tx0-40*s,Y=y-125*s;if(ART.E02&&ph.ink){art('E02',X,Y,80*s,133*s);ctx.globalAlpha=Math.max(0,Math.min(1,ink))}art('E01',X,Y,80*s,133*s);autoInk=0;ctx.restore();return}
@@ -1912,7 +1954,9 @@ function update(dt){
   marks=marks.filter(m=>m.x>-60*s);
   if(!hold&&(!lastSpawn||W+20*s-(lastSpawn.x+lastSpawn.w)>=nextGap))spawn();
 }
-function frame(ts){
+// 就算某一格出錯，下一格照樣繼續，不會整個卡死
+function frame(ts){requestAnimationFrame(frame);try{frame_(ts)}catch(e){ctx.setTransform(DPR,0,0,DPR,0,0);console.error(e)}}
+function frame_(ts){
   const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
   if(st==='play'){if(hitStop>0)hitStop-=dt;else{slowTick(dt);update(dt*slowK)}lastUpd=performance.now()}
   updParts(dt);flashA=Math.max(0,flashA-dt*2.4);imp=Math.max(0,imp-dt*7);comboPulse=Math.max(0,comboPulse-dt*4);
@@ -1940,7 +1984,6 @@ function frame(ts){
   if(flashA>0){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(255,40,40,0)');g.addColorStop(1,'rgba(255,40,40,'+(flashA*.5)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   if(slowK<1){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'rgba(60,160,255,0)');g.addColorStop(1,'rgba(60,160,255,'+(1-slowK)*.7+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   drawCount();
-  requestAnimationFrame(frame);
 }
 
 artLoad();
